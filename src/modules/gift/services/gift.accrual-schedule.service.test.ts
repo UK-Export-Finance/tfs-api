@@ -64,7 +64,7 @@ describe('GiftAccrualScheduleService', () => {
         expect(mockHttpServicePost).toHaveBeenCalledTimes(1);
 
         const expected = {
-          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_ACCRUAL_SCHEDULE_NON_INDEXED_RATE}`,
+          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${EVENT_TYPES.ADD_ACCRUAL_SCHEDULE_NON_INDEXED_RATE}`,
           payload: {
             ...baseExpectedPayload(mockPayload),
             baseRateTypeCode: null,
@@ -92,7 +92,7 @@ describe('GiftAccrualScheduleService', () => {
         expect(mockHttpServicePost).toHaveBeenCalledTimes(1);
 
         const expected = {
-          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_ACCRUAL_SCHEDULE_NON_INDEXED_RATE}`,
+          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${EVENT_TYPES.ADD_ACCRUAL_SCHEDULE_NON_INDEXED_RATE}`,
           payload: {
             ...baseExpectedPayload(mockPayload),
             baseRateTypeCode: null,
@@ -120,7 +120,7 @@ describe('GiftAccrualScheduleService', () => {
         const { baseRate, ...expectedPayload } = mockPayload;
 
         const expected = {
-          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_ACCRUAL_SCHEDULE_INDEXED_RATE}`,
+          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${EVENT_TYPES.ADD_ACCRUAL_SCHEDULE_INDEXED_RATE}`,
           payload: baseExpectedPayload(expectedPayload),
         };
 
@@ -140,7 +140,7 @@ describe('GiftAccrualScheduleService', () => {
         expect(mockHttpServicePost).toHaveBeenCalledTimes(1);
 
         const expected = {
-          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_ACCRUAL_SCHEDULE_NON_INDEXED_RATE}`,
+          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${EVENT_TYPES.ADD_ACCRUAL_SCHEDULE_NON_INDEXED_RATE}`,
           payload: {
             ...baseExpectedPayload(mockPayload),
             baseRateTypeCode: null,

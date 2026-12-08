@@ -11,6 +11,18 @@ const {
 
 const { AMEND_FACILITY_TYPES_CONSUMER, EVENT_TYPES, INTEGRATION_DEFAULTS, PATH, PRODUCT_TYPE_CODES, API_RESPONSE_TYPES } = GIFT;
 
+const {
+  ADD_ACCRUAL_SCHEDULE_NON_INDEXED_RATE,
+  ADD_ACCRUAL_SCHEDULE_INDEXED_RATE,
+  ADD_BUSINESS_CALENDAR,
+  ADD_BUSINESS_CALENDARS_CONVENTION,
+  ADD_COUNTERPARTY,
+  ADD_FIXED_FEE,
+  ADD_OBLIGATION,
+  ADD_REPAYMENT_PROFILE,
+  ADD_RISK_DETAILS,
+} = EVENT_TYPES;
+
 export const mockFacilityId = GIFT_EXAMPLES.FACILITY_ID;
 export const mockWorkPackageId = GIFT_EXAMPLES.WORK_PACKAGE_ID;
 
@@ -107,34 +119,39 @@ export const mockResponses = {
   unauthorized,
 };
 
+const baseUrl = `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}`;
+
 export const apimFacilityUrl = `/api/${prefixAndVersion}/gift${PATH.FACILITY}`;
 export const apimFacilityWithoutQueueUrl = `/api/${prefixAndVersion}/gift${PATH.FACILITY}/without-queue`;
 export const apimFacilityAmendmentUrl = `/api/${prefixAndVersion}/gift${PATH.FACILITY}/${mockFacilityId}${PATH.AMENDMENT}`;
 export const apimFacilityMultipleAmendmentsUrl = `/api/${prefixAndVersion}/gift${PATH.FACILITY}/${mockFacilityId}${PATH.MULTIPLE_AMENDMENTS}`;
 export const apimFacilityAmendmentWithoutQueueUrl = `/api/${prefixAndVersion}/gift${PATH.FACILITY}/${mockFacilityId}${PATH.AMENDMENT}/without-queue`;
 export const apimFacilityMultipleAmendmentsWithoutQueueUrl = `/api/${prefixAndVersion}/gift${PATH.FACILITY}/${mockFacilityId}${PATH.MULTIPLE_AMENDMENTS}/without-queue`;
+
 export const currencyUrl = PATH.CURRENCY;
 export const counterpartyRolesUrl = PATH.COUNTERPARTY_ROLES;
 export const facilityCreationUrl = PATH.CREATE_FACILITY;
 export const feeTypeUrl = PATH.FEE_TYPE;
 export const apimMdmObligationSubtypesUrl = '/v2/ods/obligation-subtypes/with-product-type-codes';
 export const productTypeUrl = (productTypeCode: string = PRODUCT_TYPE_CODES.BSS): string => `${PATH.PRODUCT_TYPE}/${productTypeCode}`;
-export const accrualScheduleNonIndexedRateUrl = `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_ACCRUAL_SCHEDULE_NON_INDEXED_RATE}`;
-export const accrualScheduleIndexedRateUrl = `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_ACCRUAL_SCHEDULE_INDEXED_RATE}`;
-export const businessCalendarUrl = `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_BUSINESS_CALENDAR}`;
-export const businessCalendarsConventionUrl = `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_BUSINESS_CALENDARS_CONVENTION}`;
-export const counterpartyUrl = `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_COUNTERPARTY}`;
-export const fixedFeeUrl = `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_FIXED_FEE}`;
-export const obligationUrl = `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_OBLIGATION}`;
-export const repaymentProfileUrl = `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_REPAYMENT_PROFILE}`;
-export const riskDetailsUrl = `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_RISK_DETAILS}`;
+
+export const accrualScheduleNonIndexedRateUrl = `${baseUrl}/${ADD_ACCRUAL_SCHEDULE_NON_INDEXED_RATE}`;
+export const accrualScheduleIndexedRateUrl = `${baseUrl}/${ADD_ACCRUAL_SCHEDULE_INDEXED_RATE}`;
+export const businessCalendarUrl = `${baseUrl}/${ADD_BUSINESS_CALENDAR}`;
+export const businessCalendarsConventionUrl = `${baseUrl}/${ADD_BUSINESS_CALENDARS_CONVENTION}`;
+export const counterpartyUrl = `${baseUrl}/${ADD_COUNTERPARTY}`;
+export const fixedFeeUrl = `${baseUrl}/${ADD_FIXED_FEE}`;
+export const obligationUrl = `${baseUrl}/${ADD_OBLIGATION}`;
+export const repaymentProfileUrl = `${baseUrl}/${ADD_REPAYMENT_PROFILE}`;
+export const riskDetailsUrl = `${baseUrl}/${ADD_RISK_DETAILS}`;
+
 export const approveStatusUrl = `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.APPROVE}`;
 export const facilityWorkPackageUrl = `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}`;
 export const facilityUrl = `${PATH.FACILITY}/${mockFacilityId}?projectionVersion=main`;
 export const facilityAmendmentUrl = (amendmentType: string = AMEND_FACILITY_TYPES_CONSUMER.AMEND_FACILITY_INCREASE_AMOUNT): string =>
-  `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/AmendFacility_${amendmentType}`;
+  `${baseUrl}/AmendFacility_${amendmentType}`;
 export const obligationAmendmentUrl = (amendmentType: string = AMEND_FACILITY_TYPES_CONSUMER.AMEND_FACILITY_INCREASE_AMOUNT): string =>
-  `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/AmendObligation_${amendmentType}`;
+  `${baseUrl}/AmendObligation_${amendmentType}`;
 export const workPackageUrl = `${PATH.WORK_PACKAGE}/${mockWorkPackageId}`;
 
 export const businessCalendar = GIFT_EXAMPLES.BUSINESS_CALENDAR;

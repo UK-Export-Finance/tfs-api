@@ -44,7 +44,7 @@ export class GiftAccrualScheduleService {
         firstCycleAccrualEndDate: accrualScheduleData.firstCycleAccrualEndDate ?? INTEGRATION_DEFAULTS.FIRST_CYCLE_ACCRUAL_END_DATE,
       };
 
-      const basePath = `${PATH.FACILITY}/${facilityId}${PATH.WORK_PACKAGE}/${workPackageId}${PATH.CONFIGURATION_EVENT}`;
+      const basePath = `${PATH.FACILITY}/${facilityId}${PATH.WORK_PACKAGE}/${workPackageId}${PATH.CONFIG_EVENT}`;
 
       /**
        * NOTE: The GIFT API has two different endpoints for creating an accrual schedule, one for "non indexed rate" and one for indexed rate.

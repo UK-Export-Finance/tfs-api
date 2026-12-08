@@ -64,7 +64,7 @@ describe('GiftAmountAmendmentService', () => {
       expect(mockHttpServicePost).toHaveBeenCalledTimes(1);
 
       const expected = {
-        path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/AmendFacility_${amendmentType}`,
+        path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/AmendFacility_${amendmentType}`,
         payload: amendmentData,
       };
 
@@ -189,7 +189,7 @@ describe('GiftAmountAmendmentService', () => {
       expect(mockHttpServicePost).toHaveBeenCalledTimes(3);
 
       const expectedAmount = 105;
-      const expectedPath = `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${AMEND_FACILITY_PREFIX_TYPES.AMEND_OBLIGATION}${AMEND_FACILITY_INCREASE_AMOUNT}`;
+      const expectedPath = `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${AMEND_FACILITY_PREFIX_TYPES.AMEND_OBLIGATION}${AMEND_FACILITY_INCREASE_AMOUNT}`;
 
       expect(mockHttpServicePost).toHaveBeenNthCalledWith(1, {
         path: expectedPath,
@@ -266,7 +266,7 @@ describe('GiftAmountAmendmentService', () => {
 
         // Assert
         expect(mockHttpServicePost).toHaveBeenCalledWith({
-          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${AMEND_FACILITY_PREFIX_TYPES.AMEND_OBLIGATION}${AMEND_FACILITY_INCREASE_AMOUNT}`,
+          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${AMEND_FACILITY_PREFIX_TYPES.AMEND_OBLIGATION}${AMEND_FACILITY_INCREASE_AMOUNT}`,
           payload: {
             obligationId: '1',
             date: mockDate,
