@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.9.6](https://github.com/UK-Export-Finance/tfs-api/compare/v2.9.5...v2.9.6) (2026-12-08)
+
+
+### Bug Fixes
+
+* **APIM-31443:** gift integration - repayment profile fileName ([#1506](https://github.com/UK-Export-Finance/tfs-api/issues/1506)) ([a87cc12](https://github.com/UK-Export-Finance/tfs-api/commit/a87cc12013802db58d703d5af858cdbff35d7baf))
+
 ## [2.9.5](https://github.com/UK-Export-Finance/tfs-api/compare/v2.9.4...v2.9.5) (2026-12-08)
 
 
