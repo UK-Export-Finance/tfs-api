@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.9.5](https://github.com/UK-Export-Finance/tfs-api/compare/v2.9.4...v2.9.5) (2026-12-08)
+
+
+### Bug Fixes
+
+* **APIM-31443:** gift integration - config event path ([#1504](https://github.com/UK-Export-Finance/tfs-api/issues/1504)) ([57a2048](https://github.com/UK-Export-Finance/tfs-api/commit/57a20489569690a8ff92aa12bdfdf9dcc3142895))
+
 ## [2.9.4](https://github.com/UK-Export-Finance/tfs-api/compare/v2.9.3...v2.9.4) (2026-11-19)
 
 
