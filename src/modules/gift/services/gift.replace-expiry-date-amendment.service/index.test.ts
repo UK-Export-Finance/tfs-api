@@ -65,7 +65,7 @@ describe('GiftReplaceExpiryDateAmendmentService', () => {
       expect(mockHttpServicePost).toHaveBeenCalledTimes(1);
 
       expect(mockHttpServicePost).toHaveBeenNthCalledWith(1, {
-        path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${AMEND_FACILITY_PREFIX_TYPES.AMEND_FACILITY}${AMEND_FACILITY_REPLACE_EXPIRY_DATE}`,
+        path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${AMEND_FACILITY_PREFIX_TYPES.AMEND_FACILITY}${AMEND_FACILITY_REPLACE_EXPIRY_DATE}`,
         payload: {
           expiryDate: REPLACE_EXPIRY_DATE.expiryDate,
         },
@@ -124,7 +124,7 @@ describe('GiftReplaceExpiryDateAmendmentService', () => {
       // Assert
       expect(mockHttpServicePost).toHaveBeenCalledTimes(2);
 
-      const expectedPath = `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${AMEND_FACILITY_PREFIX_TYPES.AMEND_ACCRUAL_SCHEDULE}${AMEND_ACCRUAL_SCHEDULE_REPLACE_FIRST_CYCLE_ACCRUAL_END_DATE}`;
+      const expectedPath = `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${AMEND_FACILITY_PREFIX_TYPES.AMEND_ACCRUAL_SCHEDULE}${AMEND_ACCRUAL_SCHEDULE_REPLACE_FIRST_CYCLE_ACCRUAL_END_DATE}`;
 
       expect(mockHttpServicePost).toHaveBeenNthCalledWith(1, {
         path: expectedPath,
@@ -197,7 +197,7 @@ describe('GiftReplaceExpiryDateAmendmentService', () => {
       // Assert
       expect(mockHttpServicePost).toHaveBeenCalledTimes(3);
 
-      const expectedPath = `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${AMEND_FACILITY_PREFIX_TYPES.AMEND_OBLIGATION}${AMEND_OBLIGATION_REPLACE_MATURITY_DATE}`;
+      const expectedPath = `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${AMEND_FACILITY_PREFIX_TYPES.AMEND_OBLIGATION}${AMEND_OBLIGATION_REPLACE_MATURITY_DATE}`;
 
       expect(mockHttpServicePost).toHaveBeenNthCalledWith(1, {
         path: expectedPath,

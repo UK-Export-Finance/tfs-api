@@ -62,7 +62,7 @@ describe('GiftBusinessCalendarService', () => {
         expect(mockHttpServicePost).toHaveBeenCalledTimes(1);
 
         const expected = {
-          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_BUSINESS_CALENDAR}`,
+          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${EVENT_TYPES.ADD_BUSINESS_CALENDAR}`,
           payload,
         };
 
@@ -91,7 +91,7 @@ describe('GiftBusinessCalendarService', () => {
         expect(mockHttpServicePost).toHaveBeenCalledTimes(1);
 
         const expected = {
-          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_BUSINESS_CALENDAR}`,
+          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${EVENT_TYPES.ADD_BUSINESS_CALENDAR}`,
           payload: {
             ...payload,
             exitDate: INTEGRATION_DEFAULTS.BUSINESS_CALENDAR_EXIT_DATE,
@@ -116,7 +116,7 @@ describe('GiftBusinessCalendarService', () => {
       expect(mockHttpServicePost).toHaveBeenCalledTimes(1);
 
       const expected = {
-        path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_BUSINESS_CALENDAR}`,
+        path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${EVENT_TYPES.ADD_BUSINESS_CALENDAR}`,
         payload: BUSINESS_CALENDAR,
       };
 

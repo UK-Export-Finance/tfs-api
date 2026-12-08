@@ -173,7 +173,7 @@ export const GIFT = {
     APPROVE: '/approve',
     COUNTERPARTY_ROLES: '/counterparty-role',
     CURRENCY: '/currency',
-    CONFIGURATION_EVENT: '/configuration-event/type',
+    CONFIG_EVENT: '/config-event/type',
     CREATE_FACILITY: '/work-package/create-facility',
     FACILITY: '/facility',
     FACILITIES: '/facilities',

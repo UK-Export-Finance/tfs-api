@@ -32,7 +32,7 @@ export class GiftCounterpartyService {
     try {
       this.logger.info('Creating a counterparty with URN %s for facility %s', counterpartyData.counterpartyUrn, facilityId);
 
-      const path = `${PATH.FACILITY}/${facilityId}${PATH.WORK_PACKAGE}/${workPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_COUNTERPARTY}`;
+      const path = `${PATH.FACILITY}/${facilityId}${PATH.WORK_PACKAGE}/${workPackageId}${PATH.CONFIG_EVENT}/${EVENT_TYPES.ADD_COUNTERPARTY}`;
 
       const payload = {
         ...counterpartyData,

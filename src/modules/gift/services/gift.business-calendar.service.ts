@@ -36,7 +36,7 @@ export class GiftBusinessCalendarService {
     try {
       this.logger.info('Creating a business calendar for facility %s', facilityId);
 
-      const path = `${PATH.FACILITY}/${facilityId}${PATH.WORK_PACKAGE}/${workPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_BUSINESS_CALENDAR}`;
+      const path = `${PATH.FACILITY}/${facilityId}${PATH.WORK_PACKAGE}/${workPackageId}${PATH.CONFIG_EVENT}/${EVENT_TYPES.ADD_BUSINESS_CALENDAR}`;
 
       const payload = {
         centreCode: BUSINESS_CALENDAR.LONDON.CODE,

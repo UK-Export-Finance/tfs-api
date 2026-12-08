@@ -56,7 +56,7 @@ describe('GiftObligationService', () => {
         expect(mockHttpServicePost).toHaveBeenCalledTimes(1);
 
         const expected = {
-          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_OBLIGATION}`,
+          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${EVENT_TYPES.ADD_OBLIGATION}`,
           payload: {
             ...mockPayload,
             acbsObligationId: INTEGRATION_DEFAULTS.ACBS_OBLIGATION_ID,
@@ -88,7 +88,7 @@ describe('GiftObligationService', () => {
         expect(mockHttpServicePost).toHaveBeenCalledTimes(1);
 
         const expected = {
-          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_OBLIGATION}`,
+          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${EVENT_TYPES.ADD_OBLIGATION}`,
           payload: {
             ...mockPayload,
             acbsObligationId: INTEGRATION_DEFAULTS.ACBS_OBLIGATION_ID,

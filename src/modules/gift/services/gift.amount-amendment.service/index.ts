@@ -54,7 +54,7 @@ export class GiftAmountAmendmentService {
        */
       const facilityAmendmentTypeString = `${AMEND_FACILITY_PREFIX_TYPES.AMEND_FACILITY}${amendmentType}`;
 
-      const path = `${PATH.FACILITY}/${facilityId}${PATH.WORK_PACKAGE}/${workPackageId}${PATH.CONFIGURATION_EVENT}/${facilityAmendmentTypeString}`;
+      const path = `${PATH.FACILITY}/${facilityId}${PATH.WORK_PACKAGE}/${workPackageId}${PATH.CONFIG_EVENT}/${facilityAmendmentTypeString}`;
 
       const facilityAmendmentResponse = await this.giftHttpService.post<GiftWorkPackageResponseDto>({
         path,
@@ -93,7 +93,7 @@ export class GiftAmountAmendmentService {
     try {
       this.logger.info('Amending facility obligation amounts %s for facility %s work package %s', amendmentType, facilityId, workPackageId);
 
-      const basePath = `${PATH.FACILITY}/${facilityId}${PATH.WORK_PACKAGE}/${workPackageId}${PATH.CONFIGURATION_EVENT}`;
+      const basePath = `${PATH.FACILITY}/${facilityId}${PATH.WORK_PACKAGE}/${workPackageId}${PATH.CONFIG_EVENT}`;
 
       /**
        * NOTE: currently only 1x obligation will exist for a facility.
