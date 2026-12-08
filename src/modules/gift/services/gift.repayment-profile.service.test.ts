@@ -48,7 +48,10 @@ describe('GiftRepaymentProfileService', () => {
 
       const expected = {
         path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${EVENT_TYPES.ADD_REPAYMENT_PROFILE}`,
-        payload: mockRepaymentProfile,
+        payload: {
+          ...mockRepaymentProfile,
+          fileName: null,
+        },
       };
 
       expect(mockHttpServicePost).toHaveBeenCalledWith(expected);

@@ -6,7 +6,7 @@ import { GIFT } from '@ukef/constants';
 import { GiftRepaymentProfileRequestDto } from '@ukef/modules/gift/dto';
 import { GiftHttpService } from './gift.http.service';
 
-const { EVENT_TYPES, PATH } = GIFT;
+const { EVENT_TYPES, INTEGRATION_DEFAULTS, PATH } = GIFT;
 
 /**
  * GIFT repayment profile service.
@@ -33,9 +33,14 @@ export class GiftRepaymentProfileService {
 
       const path = `${PATH.FACILITY}/${facilityId}${PATH.WORK_PACKAGE}/${workPackageId}${PATH.CONFIG_EVENT}/${EVENT_TYPES.ADD_REPAYMENT_PROFILE}`;
 
+      const payload = {
+        ...repaymentProfileData,
+        fileName: INTEGRATION_DEFAULTS.FILE_NAME,
+      };
+
       const response = await this.giftHttpService.post<GiftRepaymentProfileRequestDto>({
         path,
-        payload: repaymentProfileData,
+        payload,
       });
 
       return response;

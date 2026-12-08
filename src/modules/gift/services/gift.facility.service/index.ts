@@ -19,7 +19,7 @@ import { GiftRepaymentProfileService } from '@ukef/modules/gift/services/gift.re
 import { GiftRiskDetailsService } from '@ukef/modules/gift/services/gift.risk-details.service';
 import { GiftStatusService } from '@ukef/modules/gift/services/gift.status.service';
 
-const { API_RESPONSE_MESSAGES, PATH, INTEGRATION_DEFAULTS } = GIFT;
+const { API_RESPONSE_MESSAGES, INTEGRATION_DEFAULTS, PATH } = GIFT;
 
 type CreateFacilityResponse = {
   status: AxiosResponse['status'];
