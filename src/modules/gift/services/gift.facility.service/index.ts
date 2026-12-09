@@ -283,7 +283,12 @@ export class GiftFacilityService {
       const approvedStatusResponse = await this.giftStatusService.approved(facilityId, workPackageId);
 
       if (approvedStatusResponse.status !== HttpStatus.OK) {
-        this.logger.error('Creating a GIFT facility - approved status update failed %s %o', facilityId, approvedStatusResponse);
+        this.logger.error(
+          'Creating a GIFT facility - approved status update failed %s %d %o',
+          facilityId,
+          approvedStatusResponse.status,
+          approvedStatusResponse.data,
+        );
 
         const cause = {
           status: approvedStatusResponse.status,
