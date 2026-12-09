@@ -130,7 +130,7 @@ describe('POST /gift/facility', () => {
       expect(status).toBe(HttpStatus.CREATED);
 
       const expected = {
-        ...mockResponses.facility.configurationEvent.data,
+        ...mockResponses.facility.configEvent.data,
         accrualSchedules: new Array(payloadAccrualSchedules.length).fill(mockResponses.accrualSchedule.data),
         businessCalendars: [mockResponses.businessCalendar.data],
         businessCalendarsConvention: mockResponses.businessCalendarsConvention.data,
@@ -277,7 +277,7 @@ describe('POST /gift/facility', () => {
       expect(status).toBe(HttpStatus.CREATED);
 
       const expected = {
-        ...mockResponses.facility.configurationEvent.data,
+        ...mockResponses.facility.configEvent.data,
         accrualSchedules: new Array(payloadAccrualSchedules.length).fill(mockResponses.accrualSchedule.data),
         businessCalendars: [mockResponses.businessCalendar.data],
         businessCalendarsConvention: mockResponses.businessCalendarsConvention.data,
@@ -305,7 +305,7 @@ describe('POST /gift/facility', () => {
       expect(status).toBe(HttpStatus.CREATED);
 
       const expected = {
-        ...mockResponses.facility.configurationEvent.data,
+        ...mockResponses.facility.configEvent.data,
         accrualSchedules: new Array(payloadAccrualSchedules.length).fill(mockResponses.accrualSchedule.data),
         businessCalendars: [mockResponses.businessCalendar.data],
         businessCalendarsConvention: mockResponses.businessCalendarsConvention.data,
@@ -333,7 +333,7 @@ describe('POST /gift/facility', () => {
       expect(status).toBe(HttpStatus.CREATED);
 
       const expected = {
-        ...mockResponses.facility.configurationEvent.data,
+        ...mockResponses.facility.configEvent.data,
         accrualSchedules: new Array(payloadAccrualSchedules.length).fill(mockResponses.accrualSchedule.data),
         businessCalendars: [mockResponses.businessCalendar.data],
         businessCalendarsConvention: mockResponses.businessCalendarsConvention.data,

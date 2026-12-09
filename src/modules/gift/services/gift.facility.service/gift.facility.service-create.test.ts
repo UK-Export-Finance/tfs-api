@@ -371,7 +371,7 @@ describe('GiftFacilityService.create - happy path', () => {
     const expected = {
       status: HttpStatus.CREATED,
       data: {
-        ...FACILITY_RESPONSE_DATA.configurationEvent.data,
+        ...FACILITY_RESPONSE_DATA.configEvent.data,
         state: WORK_PACKAGE_APPROVE_RESPONSE_DATA.state,
         accrualSchedules: mockAccrualSchedules,
         businessCalendars: [mockBusinessCalendar],

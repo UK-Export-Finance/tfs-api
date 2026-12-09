@@ -10,7 +10,7 @@ const {
 } = EXAMPLES;
 
 const EXAMPLE = FACILITY_RESPONSE_DATA as {
-  configurationEvent: {
+  configEvent: {
     data: unknown;
   };
   workPackageId: number;
@@ -23,12 +23,12 @@ const EXAMPLE = FACILITY_RESPONSE_DATA as {
 export class GiftFacilityPostResponseDto {
   @IsObject()
   @ApiProperty({
-    example: EXAMPLE.configurationEvent,
+    example: EXAMPLE.configEvent,
     required: true,
     type: GiftFacilityConfigPostResponseDto,
   })
   @Type(() => GiftFacilityConfigPostResponseDto)
-  readonly configurationEvent!: GiftFacilityConfigPostResponseDto;
+  readonly configEvent!: GiftFacilityConfigPostResponseDto;
 
   @IsNumber()
   @ApiProperty({

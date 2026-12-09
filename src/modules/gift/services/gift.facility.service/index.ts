@@ -302,7 +302,7 @@ export class GiftFacilityService {
       const returnResponse = {
         status: HttpStatus.CREATED,
         data: {
-          ...facility.configurationEvent.data,
+          ...facility.configEvent.data,
           state: approvedStatusResponse.data.state,
           accrualSchedules: mapResponsesData(accrualSchedules),
           businessCalendars: mapResponsesData(businessCalendars),

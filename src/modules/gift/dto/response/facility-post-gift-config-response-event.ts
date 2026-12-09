@@ -16,7 +16,7 @@ const {
 export class GiftFacilityConfigPostResponseDto {
   @IsObject()
   @ApiProperty({
-    example: EXAMPLE.configurationEvent.data,
+    example: EXAMPLE.configEvent.data,
     required: true,
     type: GiftFacilityResponseDto,
   })
