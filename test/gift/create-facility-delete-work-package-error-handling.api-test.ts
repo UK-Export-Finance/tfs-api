@@ -1,5 +1,5 @@
 import nock from 'nock';
-import { Writable } from 'stream';
+import { Writable } from 'node:stream';
 import { HttpStatus } from '@nestjs/common';
 import { GIFT_EXAMPLES } from '@ukef/constants/examples/gift.examples.constant';
 import { Api } from '@ukef-test/support/api';
