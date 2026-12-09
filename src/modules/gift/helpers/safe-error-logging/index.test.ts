@@ -4,7 +4,7 @@ import { AxiosError, AxiosHeaders } from 'axios';
 import { safeErrorLogging } from '.';
 
 describe('modules/gift/helpers/safe-error-logging', () => {
-  it('should error details without additional properties', () => {
+  it('should return error details without additional properties', () => {
     // Arrange
     const error = Object.assign(new Error('Something went wrong'), { secret: 'secret-test-value' });
 
