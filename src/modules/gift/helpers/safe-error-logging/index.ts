@@ -7,7 +7,9 @@ import axios from 'axios';
  */
 export const safeErrorLogging = (error: unknown) => {
   if (!(error instanceof Error)) {
-    return { type: typeof error };
+    return {
+      type: typeof error,
+    };
   }
 
   return {
