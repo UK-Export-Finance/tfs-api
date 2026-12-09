@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.9.7](https://github.com/UK-Export-Finance/tfs-api/compare/v2.9.6...v2.9.7) (2026-12-09)
+
+
+### Bug Fixes
+
+* **APIM-31448:** gift integration - rename config event ([#1509](https://github.com/UK-Export-Finance/tfs-api/issues/1509)) ([00b4377](https://github.com/UK-Export-Finance/tfs-api/commit/00b4377c66f233e18f2237f33c8d179091b75f8b))
+
 ## [2.9.6](https://github.com/UK-Export-Finance/tfs-api/compare/v2.9.5...v2.9.6) (2026-12-08)
 
 
