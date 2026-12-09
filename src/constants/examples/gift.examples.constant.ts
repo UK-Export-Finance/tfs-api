@@ -340,7 +340,7 @@ const FACILITY_MULTIPLE_AMENDMENTS_REQUEST_PAYLOAD = {
  * Facility data in the shape that GIFT returns.
  */
 const FACILITY_RESPONSE_DATA: GiftFacilityPostResponseDto = {
-  configurationEvent: {
+  configEvent: {
     data: {
       ...FACILITY_OVERVIEW,
       streamId: '7d915bfa-0069-4aaa-92c5-013925f019a1',
@@ -385,7 +385,7 @@ const WORK_PACKAGE_APPROVE_RESPONSE_DATA = {
   currency: SUPPORTED_CURRENCIES.USD,
   streamId: '4b9c09c9-9e63-4ebb-9ed9-a5905d24c9d0',
   state: STATES.APPROVED,
-  configurationEvents: [],
+  configEvents: [],
   users: [],
 };
 

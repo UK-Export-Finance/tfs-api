@@ -86,7 +86,7 @@ export const mockResponses = {
   currencies: GIFT_EXAMPLES.CURRENCIES,
   facility: {
     workPackageId: mockWorkPackageId,
-    configurationEvent: {
+    configEvent: {
       data: {
         aMockFacility: true,
         facilityId: mockFacilityId,
