@@ -85,7 +85,11 @@ describe('GiftHttpService', () => {
   });
 
   describe('HTTP error logging', () => {
-    it.each(['get', 'post', 'delete'] as const)('logs safe diagnostics without request configuration for a failed %s', async (method) => {
+    it.each([
+      ['GET', (giftHttpService: GiftHttpService) => giftHttpService.get({ path: '/test' })],
+      ['POST', (giftHttpService: GiftHttpService) => giftHttpService.post({ path: '/test' })],
+      ['DELETE', (giftHttpService: GiftHttpService) => giftHttpService.delete({ path: '/test' })],
+    ])('logs safe diagnostics without request configuration for a failed %s', async (method, callService) => {
       // Arrange
       const error = Object.assign(new Error('Request failed with status code 409'), {
         name: 'AxiosError',
@@ -103,7 +107,7 @@ describe('GiftHttpService', () => {
       service = new GiftHttpService(logger);
 
       // Act
-      await expect(service[method]({ path: '/test' })).rejects.toMatchObject({ cause: error });
+      await expect(callService(service)).rejects.toMatchObject({ cause: error });
 
       // Assert
       expect(loggerSpy).toHaveBeenCalledWith(
@@ -116,7 +120,7 @@ describe('GiftHttpService', () => {
             status: 409,
           },
         },
-        `Error calling ${method.toUpperCase()} with path %s`,
+        `Error calling ${method} with path %s`,
         '/test',
       );
 
