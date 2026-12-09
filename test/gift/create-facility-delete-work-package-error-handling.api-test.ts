@@ -1,4 +1,5 @@
 import nock from 'nock';
+import { Writable } from 'stream';
 import { HttpStatus } from '@nestjs/common';
 import { GIFT_EXAMPLES } from '@ukef/constants/examples/gift.examples.constant';
 import { Api } from '@ukef-test/support/api';
@@ -76,13 +77,32 @@ const setupMocks = (deleteWorkPackageResponse: MockGiftResponse) => {
 
 describe('POST /gift/facility - approve status error handling', () => {
   let api: Api;
+  let logContent = '';
+  let originalRedactLogs: string | undefined;
+  let originalStream: typeof global.logTestStream;
+  const stream = new Writable({
+    write(chunk, _encoding, callback) {
+      logContent += chunk.toString();
+      callback();
+    },
+  });
 
   beforeAll(async () => {
+    originalRedactLogs = process.env.REDACT_LOGS;
+    originalStream = global.logTestStream;
+    process.env.REDACT_LOGS = 'true';
+    global.logTestStream = stream;
     api = await Api.create();
   });
 
   afterAll(async () => {
     await api.destroy();
+    process.env.REDACT_LOGS = originalRedactLogs;
+    global.logTestStream = originalStream;
+  });
+
+  beforeEach(() => {
+    logContent = '';
   });
 
   afterEach(() => {
@@ -162,6 +182,22 @@ describe('POST /gift/facility - approve status error handling', () => {
       expect(status).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
 
       expect(body).toStrictEqual(mockResponses.internalServerError);
+    });
+  });
+
+  describe('when deleting the work package fails', () => {
+    it('should NOT log the GIFT API key', async () => {
+      // Arrange
+      setupMocks({ statusCode: HttpStatus.CONFLICT, message: 'Conflict' });
+
+      // Act
+      const { status } = await api.post(apimFacilityWithoutQueueUrl, GIFT_EXAMPLES.FACILITY_CREATION_PAYLOAD);
+
+      // Assert
+      expect(status).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
+      expect(logContent).toContain(`Error calling DELETE with path ${workPackageUrl}`);
+      expect(logContent).toContain(`Request failed with status code ${HttpStatus.CONFLICT}`);
+      expect(logContent).not.toContain(ENVIRONMENT_VARIABLES.GIFT_API_KEY);
     });
   });
 });
