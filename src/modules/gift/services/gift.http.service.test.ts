@@ -84,6 +84,53 @@ describe('GiftHttpService', () => {
     });
   });
 
+  describe('HTTP error logging', () => {
+    it.each([
+      ['GET', (giftHttpService: GiftHttpService) => giftHttpService.get({ path: '/test' })],
+      ['POST', (giftHttpService: GiftHttpService) => giftHttpService.post({ path: '/test' })],
+      ['DELETE', (giftHttpService: GiftHttpService) => giftHttpService.delete({ path: '/test' })],
+    ])('logs safe diagnostics without request configuration for a failed %s', async (method, callService) => {
+      // Arrange
+      const error = Object.assign(new Error('Request failed with status code 409'), {
+        name: 'AxiosError',
+        code: 'ERR_BAD_REQUEST',
+        status: 409,
+        config: { headers: { 'x-api-key': 'secret-test-key' } },
+      });
+      const loggerSpy = jest.spyOn(logger, 'error').mockImplementation();
+      const isAxiosErrorSpy = jest.spyOn(axios, 'isAxiosError').mockReturnValue(true);
+      const failedRequest = jest.fn().mockRejectedValue(error);
+
+      mockAxiosGet = failedRequest;
+      mockAxiosPost = failedRequest;
+      mockAxiosDelete = failedRequest;
+      service = new GiftHttpService(logger);
+
+      // Act
+      await expect(callService(service)).rejects.toMatchObject({ cause: error });
+
+      // Assert
+      expect(loggerSpy).toHaveBeenCalledWith(
+        {
+          err: {
+            type: 'AxiosError',
+            message: error.message,
+            stack: error.stack,
+            code: 'ERR_BAD_REQUEST',
+            status: 409,
+          },
+        },
+        `Error calling ${method} with path %s`,
+        '/test',
+      );
+
+      expect(JSON.stringify(loggerSpy.mock.calls)).not.toContain('secret-test-key');
+
+      loggerSpy.mockRestore();
+      isAxiosErrorSpy.mockRestore();
+    });
+  });
+
   describe('get', () => {
     const mockGetPath = '/mock-get-path';
 

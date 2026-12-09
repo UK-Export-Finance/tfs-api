@@ -44,6 +44,7 @@ send an encrypted copy of the `.env` file.
 Environment variable tips:
 
 - USE_PINO_PRETTY_LOG_FORMATER - Pino pretty should be enabled just in Dev laptop, as pino-pretty is development
+- GIFT HTTP error logs exclude request configuration, including API keys, regardless of the REDACT_LOGS setting.
 - ACBS_USE_RETURN_EXCEPTION_HEADER - When true an additional request header 'ReturnException' is sent to ACBS. The 'ApiResult' and 'ErrorResult' response headers
 can be used for debugging.
 - ACBS_AUTHENTICATION_ID_TOKEN_CACHE_TTL_IN_MILLISECONDS - A value of 0 will cache the first id token PERMANENTLY but ACBS accepts tokens just for 30 minutes.

@@ -3,6 +3,7 @@ import axios, { AxiosInstance, AxiosResponse } from 'axios';
 import { PinoLogger } from 'nestjs-pino';
 import { GiftConfigType, GiftConfig } from '@ukef/config/gift.config';
 import { HEADERS } from '@ukef/constants';
+import { safeErrorLogging } from '@ukef/modules/gift/helpers';
 
 const { CONTENT_TYPE } = HEADERS;
 
@@ -77,7 +78,7 @@ export class GiftHttpService {
 
       return response;
     } catch (error) {
-      this.logger.error('Error calling GET with path %s %o', path, error);
+      this.logger.error({ err: safeErrorLogging(error) }, 'Error calling GET with path %s', path);
 
       throw new Error(`Error calling GET with path ${path}`, { cause: error });
     }
@@ -95,7 +96,7 @@ export class GiftHttpService {
 
       return response;
     } catch (error) {
-      this.logger.error('Error calling POST with path %s %o', path, error);
+      this.logger.error({ err: safeErrorLogging(error) }, 'Error calling POST with path %s', path);
 
       throw new Error(`Error calling POST with path ${path}`, { cause: error });
     }
@@ -114,7 +115,7 @@ export class GiftHttpService {
 
       return response;
     } catch (error) {
-      this.logger.error('Error calling DELETE with path %s %o', path, error);
+      this.logger.error({ err: safeErrorLogging(error) }, 'Error calling DELETE with path %s', path);
 
       throw new Error(`Error calling DELETE with path ${path}`, { cause: error });
     }
