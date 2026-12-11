@@ -102,11 +102,15 @@ jobs:
 
           for name, value in secrets.items():
               if value == "5":
-                  print(f"Secret with value 5: {name}")
+                  print(f"Secret with value five: {name}")
           
           for name, value in secrets.items():
               if value == "1":
-                  print(f"Secret with value 1: {name}")
+                  print(f"Secret with value one: {name}")
+          
+          for name, value in secrets.items():
+              if value == "0":
+                  print(f"Secret with value zero: {name}")
 
           PY
       - name: Defaults ✨
@@ -120,9 +124,13 @@ jobs:
       - name: CLI 📝
         run: |
           echo "Using dev1 environment"
+          echo "RG: rg-${{ env.PRODUCT }}-dev1-${{ vars.VERSION }}"
           echo ACR=$(az acr show -n $(az resource list --resource-type 'Microsoft.ContainerRegistry/registries' --query '[0].name' -o tsv) --query loginServer -o tsv) >> $GITHUB_ENV
+          echo "ACR: ${{ env.ACR }}"
           echo ACR_USER=$(az acr show -n $(az resource list --resource-type 'Microsoft.ContainerRegistry/registries' --query '[0].name' -o tsv) --query name -o tsv) >> $GITHUB_ENV
+          echo "ACR_USER: ${{ env.ACR_USER }}"
           echo CA_NAME=$(az resource list --resource-type 'Microsoft.App/containerApps' --query '[?contains(name, `${{ env.NAME }}`)].name' -o tsv) >> $GITHUB_ENV
+          echo "CA_NAME: ${{ env.CA_NAME }}"
 
           CA_ID=$(az resource list --resource-type 'Microsoft.App/containerApps' --query '[?contains(name, `${{ env.NAME }}`)].id' -o tsv)
           if [[ -z "$CA_ID" || "$CA_ID" == *$'\n'* ]]; then
@@ -188,7 +196,7 @@ jobs:
               "ACBS_AUTHENTICATION_ID_TOKEN_CACHE_TTL_IN_MILLISECONDS=${{ secrets.ACBS_AUTHENTICATION_ID_TOKEN_CACHE_TTL_IN_MILLISECONDS }}" \
               "ACBS_AUTHENTICATION_LOGIN_NAME=${{ secrets.ACBS_AUTHENTICATION_LOGIN_NAME }}" \
               "ACBS_AUTHENTICATION_MAX_REDIRECTS=${{ vars.ACBS_AUTHENTICATION_MAX_REDIRECTS }}" \
-              "ACBS_AUTHENTICATION_MAX_NUMBER_OF_RETRIES=${{ secrets.ACBS_AUTHENTICATION_MAX_NUMBER_OF_RETRIES }}" \
+              "ACBS_AUTHENTICATION_MAX_NUMBER_OF_RETRIES=${{ vars.ACBS_AUTHENTICATION_MAX_NUMBER_OF_RETRIES }}" \
               "ACBS_AUTHENTICATION_PASSWORD=${{ secrets.ACBS_AUTHENTICATION_PASSWORD }}" \
               "ACBS_AUTHENTICATION_RETRY_DELAY_IN_MILLISECONDS=${{ secrets.ACBS_AUTHENTICATION_RETRY_DELAY_IN_MILLISECONDS }}" \
               "ACBS_AUTHENTICATION_TIMEOUT=${{ secrets.ACBS_AUTHENTICATION_TIMEOUT }}" \
