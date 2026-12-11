@@ -128,12 +128,20 @@ jobs:
 
       - name: Update container app with image 🔀
         run: |
+            CA_ID=$(az resource list --resource-type 'Microsoft.App/containerApps' --query '[?contains(name, `${{ env.NAME }}`)].id' -o tsv)
+            if [[ -z "$CA_ID" || "$CA_ID" == *$'\n'* ]]; then
+              echo "::error::Expected exactly one container app matching ${{ env.NAME }} in the current subscription; found zero or multiple matches."
+              exit 1
+            fi
+            echo "Container app: $CA_ID"
+            #echo "CA_ID=$CA_ID" >> $GITHUB_ENV
+
             az containerapp update \
-            --name ${{ env.CA_NAME }} \
+            --ids "$CA_ID" \
             --resource-group ${{ env.RG }} \
-            --container-name ${{ env.CA_NAME }} \
+            --container-name "${{ env.CA_NAME }}" \
             --image ${{ env.ACR }}/${{ env.NAME }}:${{ github.sha }} \
-            --revision-suffix v${{ github.run_id }} \
+            --revision-suffix v${{ github.run_id }}-${{ github.run_attempt }} \
             --set-env-vars \
               "AzureWebJobsStorage__accountName=st${{ env.PRODUCT }}fn${{ env.ENVIRONMENT }}${{ vars.VERSION }}" \
               "AzureWebJobsStorage__credential=managedidentity" \

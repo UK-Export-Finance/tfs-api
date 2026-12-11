@@ -139,7 +139,7 @@ jobs:
             --resource-group rg-${{ env.PRODUCT }}-${{ env.ENVIRONMENT }}-${{ vars.VERSION }} \
             --container-name ${{ env.CA_NAME }} \
             --image ${{ env.ACR }}/${{ env.NAME }}:${{ env.FROM }} \
-            --revision-suffix v${{ github.run_id }} \
+            --revision-suffix v${{ github.run_id }}-${{ github.run_attempt }} \
             --set-env-vars \
               "PORT=${{ secrets.PORT }}" \
               "NODE_ENV=${{ secrets.NODE_ENV }}" \
@@ -188,7 +188,7 @@ jobs:
               --ids "$CA_ID" \
               --query properties.latestRevisionFqdn -o tsv)
             # API specification import
-            if [ -z "$FQDN" ]; then
+              if [ -z "$FQDN" ]; then
               echo "❌ Failed to retrieve Container App FQDN"
               exit 1
             fi
