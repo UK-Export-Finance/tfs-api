@@ -119,12 +119,12 @@ jobs:
           inlineScript: |
             # Basic
             az configure --defaults location=${{ vars.REGION }}
-            az configure --defaults group=rg-${{ env.PRODUCT }}-dev1-${{ vars.VERSION }}
+            az configure --defaults group=rg-${{ env.PRODUCT }}-dev-${{ vars.VERSION }}
 
       - name: CLI 📝
         run: |
           echo "Using dev1 environment"
-          echo "RG: rg-${{ env.PRODUCT }}-dev1-${{ vars.VERSION }}"
+          echo "RG: rg-${{ env.PRODUCT }}-dev-${{ vars.VERSION }}"
           echo ACR=$(az acr show -n $(az resource list --resource-type 'Microsoft.ContainerRegistry/registries' --query '[0].name' -o tsv) --query loginServer -o tsv) >> $GITHUB_ENV
           echo "ACR: ${{ env.ACR }}"
           echo ACR_USER=$(az acr show -n $(az resource list --resource-type 'Microsoft.ContainerRegistry/registries' --query '[0].name' -o tsv) --query name -o tsv) >> $GITHUB_ENV
