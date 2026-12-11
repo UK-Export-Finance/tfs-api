@@ -88,6 +88,34 @@ jobs:
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
+      - name: TMP TODO Find secret causing masking!!!
+        shell: bash
+        env:
+          SECRETS_JSON: ${{ toJSON(secrets) }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import json
+
+          secrets = json.loads(os.environ["SECRETS_JSON"])
+
+          for name, value in secrets.items():
+              if value == "0":
+                  print(f"Secret with value 0: {name}")
+          
+          for name, value in secrets.items():
+              if value == "-":
+                  print(f"Secret with value -: {name}")
+
+          for name, value in secrets.items():
+              if value == "---":
+                  print(f"Secret with value ---: {name}")
+
+          for name, value in secrets.items():
+              if value == "--":
+                  print(f"Secret with value --: {name}")
+          PY
+
       - name: Defaults ✨
         uses: Azure/cli@v2.2.0
         with:
