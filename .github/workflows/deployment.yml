@@ -29,6 +29,7 @@ on:
         required: true
         type: choice
         options:
+          - dev1
           - dev
           - staging
           - production
@@ -100,29 +101,21 @@ jobs:
           secrets = json.loads(os.environ["SECRETS_JSON"])
 
           for name, value in secrets.items():
-              if value == "0":
-                  print(f"Secret with value 0: {name}")
+              if value == "5":
+                  print(f"Secret with value 5: {name}")
           
           for name, value in secrets.items():
-              if value == "-":
-                  print(f"Secret with value -: {name}")
+              if value == "1":
+                  print(f"Secret with value 1: {name}")
 
-          for name, value in secrets.items():
-              if value == "---":
-                  print(f"Secret with value ---: {name}")
-
-          for name, value in secrets.items():
-              if value == "--":
-                  print(f"Secret with value --: {name}")
           PY
-
       - name: Defaults ✨
         uses: Azure/cli@v2.2.0
         with:
           inlineScript: |
             # Basic
             az configure --defaults location=${{ vars.REGION }}
-            az configure --defaults group=rg-${{ env.PRODUCT }}-dev-${{ vars.VERSION }}
+            az configure --defaults group=rg-${{ env.PRODUCT }}-dev1-${{ vars.VERSION }}
 
       - name: CLI 📝
         run: |
@@ -162,6 +155,11 @@ jobs:
         uses: Azure/cli@v2.2.0
         with:
           inlineScript: |
+            echo "Updating container app with new image..."
+            echo "Container app ID: ${{ env.CA_ID }}"
+            echo "Container app name: ${{ env.CA_NAME }}"
+            echo "Image: ${{ env.ACR }}/${{ env.NAME }}:${{ env.FROM }}"
+
             az containerapp update \
             --ids "${{ env.CA_ID }}" \
             --resource-group rg-${{ env.PRODUCT }}-${{ env.ENVIRONMENT }}-${{ vars.VERSION }} \
@@ -179,7 +177,7 @@ jobs:
               "SWAGGER_PASSWORD=${{ secrets.SWAGGER_PASSWORD }}" \
               "API_KEY=${{ secrets.API_KEY }}" \
               "ACBS_BASE_URL=${{ secrets.ACBS_BASE_URL }}" \
-              "ACBS_MAX_REDIRECTS=${{ secrets.ACBS_MAX_REDIRECTS }}" \
+              "ACBS_MAX_REDIRECTS=${{ vars.ACBS_MAX_REDIRECTS }}" \
               "ACBS_TIMEOUT=${{ secrets.ACBS_TIMEOUT }}" \
               "ACBS_USE_RETURN_EXCEPTION_HEADER=${{ vars.ACBS_USE_RETURN_EXCEPTION_HEADER }}" \
               "ACBS_AUTHENTICATION_API_KEY=${{ secrets.ACBS_AUTHENTICATION_API_KEY }}" \
@@ -188,7 +186,7 @@ jobs:
               "ACBS_AUTHENTICATION_CLIENT_ID=${{ secrets.ACBS_AUTHENTICATION_CLIENT_ID }}" \
               "ACBS_AUTHENTICATION_ID_TOKEN_CACHE_TTL_IN_MILLISECONDS=${{ secrets.ACBS_AUTHENTICATION_ID_TOKEN_CACHE_TTL_IN_MILLISECONDS }}" \
               "ACBS_AUTHENTICATION_LOGIN_NAME=${{ secrets.ACBS_AUTHENTICATION_LOGIN_NAME }}" \
-              "ACBS_AUTHENTICATION_MAX_REDIRECTS=${{ secrets.ACBS_AUTHENTICATION_MAX_REDIRECTS }}" \
+              "ACBS_AUTHENTICATION_MAX_REDIRECTS=${{ vars.ACBS_AUTHENTICATION_MAX_REDIRECTS }}" \
               "ACBS_AUTHENTICATION_MAX_NUMBER_OF_RETRIES=${{ secrets.ACBS_AUTHENTICATION_MAX_NUMBER_OF_RETRIES }}" \
               "ACBS_AUTHENTICATION_PASSWORD=${{ secrets.ACBS_AUTHENTICATION_PASSWORD }}" \
               "ACBS_AUTHENTICATION_RETRY_DELAY_IN_MILLISECONDS=${{ secrets.ACBS_AUTHENTICATION_RETRY_DELAY_IN_MILLISECONDS }}" \
