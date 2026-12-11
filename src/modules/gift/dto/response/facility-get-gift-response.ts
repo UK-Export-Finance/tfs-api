@@ -15,36 +15,36 @@ const {
 export class GiftFacilityResponseDto extends GiftFacilityOverviewRequestDto {
   @IsNumber()
   @ApiProperty({
-    example: EXAMPLE.configurationEvent.data.availableAmount,
+    example: EXAMPLE.configEvent.data.availableAmount,
   })
   readonly availableAmount!: number;
 
   @ApiProperty({
-    example: EXAMPLE.configurationEvent.data.createdDatetime,
+    example: EXAMPLE.configEvent.data.createdDatetime,
   })
   createdDatetime!: string;
 
   @IsNumber()
   @ApiProperty({
-    example: EXAMPLE.configurationEvent.data.drawnAmount,
+    example: EXAMPLE.configEvent.data.drawnAmount,
   })
   readonly drawnAmount!: number;
 
   @IsBoolean()
   @ApiProperty({
-    example: EXAMPLE.configurationEvent.data.isDraft,
+    example: EXAMPLE.configEvent.data.isDraft,
   })
   readonly isDraft!: boolean;
 
   @IsString()
   @ApiProperty({
-    example: EXAMPLE.configurationEvent.data.streamId,
+    example: EXAMPLE.configEvent.data.streamId,
   })
   readonly streamId!: string;
 
   @IsNumber()
   @ApiProperty({
-    example: EXAMPLE.configurationEvent.data.streamVersion,
+    example: EXAMPLE.configEvent.data.streamVersion,
   })
   readonly streamVersion!: number;
 }

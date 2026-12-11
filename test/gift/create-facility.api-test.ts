@@ -40,7 +40,10 @@ const { PRODUCT_TYPE_CODES, PRODUCT_TYPE_NAMES } = GIFT;
 
 const { FACILITY_CREATION_PAYLOAD: initPayload } = GIFT_EXAMPLES;
 
-const setupMocks = (options?: { expectedBusinessCalendarPayload?: { centreCode: string; startDate: string | null; exitDate: string | null } }) => {
+const setupMocks = (options?: {
+  expectedBusinessCalendarPayload?: { centreCode: string; startDate: string | null; exitDate: string | null };
+  expectedRepaymentProfilePayloads?: Array<(body: unknown) => boolean>;
+}) => {
   nock(GIFT_API_URL).persist().get(productTypeUrl(PRODUCT_TYPE_CODES.BIP)).reply(HttpStatus.OK, mockResponses.productType);
   nock(GIFT_API_URL).persist().get(productTypeUrl(PRODUCT_TYPE_CODES.EXIP)).reply(HttpStatus.OK, mockResponses.productType);
   nock(GIFT_API_URL).persist().get(productTypeUrl(PRODUCT_TYPE_CODES.BSS)).reply(HttpStatus.OK, mockResponses.productType);
@@ -78,11 +81,19 @@ const setupMocks = (options?: { expectedBusinessCalendarPayload?: { centreCode: 
 
   nock(GIFT_API_URL).persist().post(obligationUrl).reply(HttpStatus.CREATED, mockResponses.obligation);
 
-  nock(GIFT_API_URL).persist().post(repaymentProfileUrl).reply(HttpStatus.CREATED, mockResponses.repaymentProfile);
+  const repaymentProfileScopes = options?.expectedRepaymentProfilePayloads?.map((payload) =>
+    nock(GIFT_API_URL).post(repaymentProfileUrl, payload).reply(HttpStatus.CREATED, mockResponses.repaymentProfile),
+  );
+
+  if (!repaymentProfileScopes) {
+    nock(GIFT_API_URL).persist().post(repaymentProfileUrl).reply(HttpStatus.CREATED, mockResponses.repaymentProfile);
+  }
 
   nock(GIFT_API_URL).persist().post(riskDetailsUrl).reply(HttpStatus.CREATED, mockResponses.riskDetails);
 
   nock(GIFT_API_URL).persist().post(approveStatusUrl).reply(HttpStatus.OK, mockResponses.approveStatus);
+
+  return repaymentProfileScopes;
 };
 
 describe('POST /gift/facility', () => {
@@ -119,7 +130,7 @@ describe('POST /gift/facility', () => {
       expect(status).toBe(HttpStatus.CREATED);
 
       const expected = {
-        ...mockResponses.facility.configurationEvent.data,
+        ...mockResponses.facility.configEvent.data,
         accrualSchedules: new Array(payloadAccrualSchedules.length).fill(mockResponses.accrualSchedule.data),
         businessCalendars: [mockResponses.businessCalendar.data],
         businessCalendarsConvention: mockResponses.businessCalendarsConvention.data,
@@ -235,6 +246,25 @@ describe('POST /gift/facility', () => {
     });
   });
 
+  describe('when repayment profiles are provided', () => {
+    it('should post each repayment profile to GIFT with a null fileName', async () => {
+      // Arrange
+      const expectedRepaymentProfilePayloads = payloadRepaymentProfiles!.map((profile) => {
+        const expectedPayload = { ...profile, fileName: null };
+        return (body: unknown) => JSON.stringify(body) === JSON.stringify(expectedPayload);
+      });
+      const scopes = setupMocks({ expectedRepaymentProfilePayloads });
+
+      // Act
+      const { status } = await api.post(apimFacilityWithoutQueueUrl, initPayload);
+
+      // Assert
+      expect(status).toBe(HttpStatus.CREATED);
+      expect(scopes).toHaveLength(payloadRepaymentProfiles!.length);
+      scopes!.forEach((scope) => expect(scope.isDone()).toBe(true));
+    });
+  });
+
   describe(`when the payload does not contain fixedFees and a ${HttpStatus.CREATED} response is returned by all GIFT endpoints`, () => {
     it(`should return a ${HttpStatus.CREATED} response with a facility and all created entities`, async () => {
       // Arrange
@@ -247,7 +277,7 @@ describe('POST /gift/facility', () => {
       expect(status).toBe(HttpStatus.CREATED);
 
       const expected = {
-        ...mockResponses.facility.configurationEvent.data,
+        ...mockResponses.facility.configEvent.data,
         accrualSchedules: new Array(payloadAccrualSchedules.length).fill(mockResponses.accrualSchedule.data),
         businessCalendars: [mockResponses.businessCalendar.data],
         businessCalendarsConvention: mockResponses.businessCalendarsConvention.data,
@@ -275,7 +305,7 @@ describe('POST /gift/facility', () => {
       expect(status).toBe(HttpStatus.CREATED);
 
       const expected = {
-        ...mockResponses.facility.configurationEvent.data,
+        ...mockResponses.facility.configEvent.data,
         accrualSchedules: new Array(payloadAccrualSchedules.length).fill(mockResponses.accrualSchedule.data),
         businessCalendars: [mockResponses.businessCalendar.data],
         businessCalendarsConvention: mockResponses.businessCalendarsConvention.data,
@@ -303,7 +333,7 @@ describe('POST /gift/facility', () => {
       expect(status).toBe(HttpStatus.CREATED);
 
       const expected = {
-        ...mockResponses.facility.configurationEvent.data,
+        ...mockResponses.facility.configEvent.data,
         accrualSchedules: new Array(payloadAccrualSchedules.length).fill(mockResponses.accrualSchedule.data),
         businessCalendars: [mockResponses.businessCalendar.data],
         businessCalendarsConvention: mockResponses.businessCalendarsConvention.data,

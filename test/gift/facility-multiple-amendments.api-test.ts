@@ -223,7 +223,7 @@ describe('POST /gift/facility/:facilityId/multiple-amendments/without-queue', ()
         // Arrange
         const callOrder: string[] = [];
 
-        const baseUrl = `${GIFT.PATH.FACILITY}/${mockFacilityId}${GIFT.PATH.WORK_PACKAGE}/${mockWorkPackageId}${GIFT.PATH.CONFIGURATION_EVENT}`;
+        const baseUrl = `${GIFT.PATH.FACILITY}/${mockFacilityId}${GIFT.PATH.WORK_PACKAGE}/${mockWorkPackageId}${GIFT.PATH.CONFIG_EVENT}`;
 
         const replaceMaturityDateUrl = `${baseUrl}/${AMEND_FACILITY_PREFIX_TYPES.AMEND_OBLIGATION}ReplaceMaturityDate`;
         const replaceFirstCycleAccrualEndDateUrl = `${baseUrl}/${AMEND_FACILITY_PREFIX_TYPES.AMEND_ACCRUAL_SCHEDULE}${GIFT.AMEND_FACILITY_TYPES_GIFT.AMEND_ACCRUAL_SCHEDULE_REPLACE_FIRST_CYCLE_ACCRUAL_END_DATE}`;

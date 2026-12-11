@@ -57,7 +57,7 @@ export class GiftReplaceExpiryDateAmendmentService {
     try {
       this.logger.info('Amending facility obligations maturity dates %s for facility %s work package %s', amendmentType, facilityId, workPackageId);
 
-      const basePath = `${PATH.FACILITY}/${facilityId}${PATH.WORK_PACKAGE}/${workPackageId}${PATH.CONFIGURATION_EVENT}`;
+      const basePath = `${PATH.FACILITY}/${facilityId}${PATH.WORK_PACKAGE}/${workPackageId}${PATH.CONFIG_EVENT}`;
 
       /**
        * NOTE: We need to use a for loop instead of Promise.all, to ensure that the calls are sequential.
@@ -125,7 +125,7 @@ export class GiftReplaceExpiryDateAmendmentService {
 
       const accrualScheduleAmendmentTypeString = `${AMEND_FACILITY_PREFIX_TYPES.AMEND_ACCRUAL_SCHEDULE}${AMEND_ACCRUAL_SCHEDULE_REPLACE_FIRST_CYCLE_ACCRUAL_END_DATE}`;
 
-      const path = `${PATH.FACILITY}/${facilityId}${PATH.WORK_PACKAGE}/${workPackageId}${PATH.CONFIGURATION_EVENT}/${accrualScheduleAmendmentTypeString}`;
+      const path = `${PATH.FACILITY}/${facilityId}${PATH.WORK_PACKAGE}/${workPackageId}${PATH.CONFIG_EVENT}/${accrualScheduleAmendmentTypeString}`;
 
       /**
        * NOTE: We need to use a for loop instead of Promise.all, to ensure that the calls are sequential.
@@ -181,7 +181,7 @@ export class GiftReplaceExpiryDateAmendmentService {
     try {
       this.logger.info('Amending facility expiry date %s for facility %s work package %s', amendmentType, facilityId, workPackageId);
 
-      const facilityPath = `${PATH.FACILITY}/${facilityId}${PATH.WORK_PACKAGE}/${workPackageId}${PATH.CONFIGURATION_EVENT}/${AMEND_FACILITY_REPLACE_EXPIRY_DATE}`;
+      const facilityPath = `${PATH.FACILITY}/${facilityId}${PATH.WORK_PACKAGE}/${workPackageId}${PATH.CONFIG_EVENT}/${AMEND_FACILITY_REPLACE_EXPIRY_DATE}`;
 
       const payload = { expiryDate };
 

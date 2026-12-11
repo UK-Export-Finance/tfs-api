@@ -61,7 +61,7 @@ describe('GiftCounterpartyService', () => {
         expect(mockHttpServicePost).toHaveBeenCalledTimes(1);
 
         const expected = {
-          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_COUNTERPARTY}`,
+          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${EVENT_TYPES.ADD_COUNTERPARTY}`,
           payload: {
             ...mockPayload,
             exitDate: mockPayload.exitDate,
@@ -89,7 +89,7 @@ describe('GiftCounterpartyService', () => {
         expect(mockHttpServicePost).toHaveBeenCalledTimes(1);
 
         const expected = {
-          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_COUNTERPARTY}`,
+          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${EVENT_TYPES.ADD_COUNTERPARTY}`,
           payload: {
             ...mockPayload,
             exitDate: INTEGRATION_DEFAULTS.COUNTERPARTY_EXIT_DATE,

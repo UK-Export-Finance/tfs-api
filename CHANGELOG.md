@@ -1,5 +1,26 @@
 # Changelog
 
+## [2.9.7](https://github.com/UK-Export-Finance/tfs-api/compare/v2.9.6...v2.9.7) (2026-12-09)
+
+
+### Bug Fixes
+
+* **APIM-31448:** gift integration - rename config event ([#1509](https://github.com/UK-Export-Finance/tfs-api/issues/1509)) ([00b4377](https://github.com/UK-Export-Finance/tfs-api/commit/00b4377c66f233e18f2237f33c8d179091b75f8b))
+
+## [2.9.6](https://github.com/UK-Export-Finance/tfs-api/compare/v2.9.5...v2.9.6) (2026-12-08)
+
+
+### Bug Fixes
+
+* **APIM-31443:** gift integration - repayment profile fileName ([#1506](https://github.com/UK-Export-Finance/tfs-api/issues/1506)) ([a87cc12](https://github.com/UK-Export-Finance/tfs-api/commit/a87cc12013802db58d703d5af858cdbff35d7baf))
+
+## [2.9.5](https://github.com/UK-Export-Finance/tfs-api/compare/v2.9.4...v2.9.5) (2026-12-08)
+
+
+### Bug Fixes
+
+* **APIM-31443:** gift integration - config event path ([#1504](https://github.com/UK-Export-Finance/tfs-api/issues/1504)) ([57a2048](https://github.com/UK-Export-Finance/tfs-api/commit/57a20489569690a8ff92aa12bdfdf9dcc3142895))
+
 ## [2.9.4](https://github.com/UK-Export-Finance/tfs-api/compare/v2.9.3...v2.9.4) (2026-11-19)
 
 

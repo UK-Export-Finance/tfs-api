@@ -49,7 +49,7 @@ describe('GiftRiskDetailsService', () => {
         expect(mockHttpServicePost).toHaveBeenCalledTimes(1);
 
         const expected = {
-          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_RISK_DETAILS}`,
+          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${EVENT_TYPES.ADD_RISK_DETAILS}`,
           payload: {
             ...RISK_DETAILS,
             overrideRiskRating: INTEGRATION_DEFAULTS.OVERRIDE_RISK_RATING,
@@ -82,7 +82,7 @@ describe('GiftRiskDetailsService', () => {
         expect(mockHttpServicePost).toHaveBeenCalledTimes(1);
 
         const expected = {
-          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_RISK_DETAILS}`,
+          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${EVENT_TYPES.ADD_RISK_DETAILS}`,
           payload: {
             ...mockPayload,
             overrideRiskRating: INTEGRATION_DEFAULTS.OVERRIDE_RISK_RATING,
@@ -115,7 +115,7 @@ describe('GiftRiskDetailsService', () => {
         expect(mockHttpServicePost).toHaveBeenCalledTimes(1);
 
         expect(mockHttpServicePost).toHaveBeenCalledWith({
-          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_RISK_DETAILS}`,
+          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${EVENT_TYPES.ADD_RISK_DETAILS}`,
           payload: {
             ...mockPayload,
             overrideRiskRating: INTEGRATION_DEFAULTS.OVERRIDE_RISK_RATING,
@@ -147,7 +147,7 @@ describe('GiftRiskDetailsService', () => {
         expect(mockHttpServicePost).toHaveBeenCalledTimes(1);
 
         expect(mockHttpServicePost).toHaveBeenCalledWith({
-          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIGURATION_EVENT}/${EVENT_TYPES.ADD_RISK_DETAILS}`,
+          path: `${PATH.FACILITY}/${mockFacilityId}${PATH.WORK_PACKAGE}/${mockWorkPackageId}${PATH.CONFIG_EVENT}/${EVENT_TYPES.ADD_RISK_DETAILS}`,
           payload: {
             ...mockPayload,
             overrideRiskRating: INTEGRATION_DEFAULTS.OVERRIDE_RISK_RATING,
