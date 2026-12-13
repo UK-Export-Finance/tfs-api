@@ -82,17 +82,6 @@ on:
       - 'package-lock.json'
       - '.github/workflows/infrastructure.yml'
 
-  workflow_dispatch:
-    inputs:
-      environment:
-        description: 'Deployment target environment'
-        required: true
-        type: choice
-        options:
-          - dev
-          - staging
-          - production
-
 env:
   PRODUCT: apim
   ENVIRONMENT: infrastructure

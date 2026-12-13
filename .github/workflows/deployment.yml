@@ -126,11 +126,11 @@ jobs:
           echo "Using dev1 environment"
           echo "RG: rg-${{ env.PRODUCT }}-dev-${{ vars.VERSION }}"
           echo ACR=$(az acr show -n $(az resource list --resource-type 'Microsoft.ContainerRegistry/registries' --query '[0].name' -o tsv) --query loginServer -o tsv) >> $GITHUB_ENV
-          echo "ACR: ${{ env.ACR }}"
+          echo "ACR: $ACR"
           echo ACR_USER=$(az acr show -n $(az resource list --resource-type 'Microsoft.ContainerRegistry/registries' --query '[0].name' -o tsv) --query name -o tsv) >> $GITHUB_ENV
-          echo "ACR_USER: ${{ env.ACR_USER }}"
+          echo "ACR_USER: $ACR_USER"
           echo CA_NAME=$(az resource list --resource-type 'Microsoft.App/containerApps' --query '[?contains(name, `${{ env.NAME }}`)].name' -o tsv) >> $GITHUB_ENV
-          echo "CA_NAME: ${{ env.CA_NAME }}"
+          echo "CA_NAME: $CA_NAME"
 
           CA_ID=$(az resource list --resource-type 'Microsoft.App/containerApps' --query '[?contains(name, `${{ env.NAME }}`)].id' -o tsv)
           if [[ -z "$CA_ID" || "$CA_ID" == *$'\n'* ]]; then
@@ -155,10 +155,10 @@ jobs:
       - name: Artifacts 🗃️
         run: |
           docker build . \
-          -t ${{ env.ACR }}/${{ env.NAME }}:${{ github.sha }} \
-          -t ${{ env.ACR }}/${{ env.NAME }}:${{ env.FROM }}
+          -t ${{ env.ACR }}/${{ env.NAME }}:${{ github.sha }}
+          # -t ${{ env.ACR }}/${{ env.NAME }}:${{ env.FROM }}
           docker push ${{ env.ACR }}/${{ env.NAME }}:${{ github.sha }}
-          docker push ${{ env.ACR }}/${{ env.NAME }}:${{ env.FROM }}
+          # docker push ${{ env.ACR }}/${{ env.NAME }}:${{ env.FROM }}
 
       - name: Revisions 🔀
         uses: Azure/cli@v2.2.0
@@ -167,13 +167,14 @@ jobs:
             echo "Updating container app with new image..."
             echo "Container app ID: ${{ env.CA_ID }}"
             echo "Container app name: ${{ env.CA_NAME }}"
-            echo "Image: ${{ env.ACR }}/${{ env.NAME }}:${{ env.FROM }}"
+            echo "Image OLD/FROM: ${{ env.ACR }}/${{ env.NAME }}:${{ env.FROM }}"
+            echo "Image NEW: ${{ env.ACR }}/${{ env.NAME }}:${{ github.sha }}"
 
             az containerapp update \
             --ids "${{ env.CA_ID }}" \
             --resource-group rg-${{ env.PRODUCT }}-${{ env.ENVIRONMENT }}-${{ vars.VERSION }} \
             --container-name ${{ env.CA_NAME }} \
-            --image ${{ env.ACR }}/${{ env.NAME }}:${{ env.FROM }} \
+            --image ${{ env.ACR }}/${{ env.NAME }}:${{ github.sha }} \
             --revision-suffix v${{ github.run_id }}-${{ github.run_attempt }} \
             --set-env-vars \
               "PORT=${{ secrets.PORT }}" \
