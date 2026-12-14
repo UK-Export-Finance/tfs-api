@@ -1,0 +1,54 @@
+name: TFS infrastructure (Bicep)
+run-name: Provision TFS in ${{ inputs.environment }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target deployment environment
+        type: environment
+        required: true
+
+permissions:
+  contents: read
+
+concurrency: tfs-bicep-${{ inputs.environment }}
+
+jobs:
+  infrastructure:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Validate, preview and provision TFS resources
+        shell: bash
+        env:
+          TARGET: ${{ inputs.environment }}
+          VERSION: ${{ vars.VERSION }}
+          REGION: ${{ vars.REGION }}
+          PORT: ${{ vars.TFS_API_PORT || vars.PORT }}
+          STORAGE_SKU: ${{ vars.APIM_STORAGE_ACCOUNT_PLAN }}
+          CPU: ${{ vars.CA_CPU || '1.0' }}
+          MEMORY: ${{ vars.CA_MEMORY || '2Gi' }}
+          MIN_REPLICAS: ${{ vars.CA_MIN_REPLICAS || '1' }}
+          MAX_REPLICAS: ${{ vars.CA_MAX_REPLICAS || '4' }}
+        run: |
+          set -euo pipefail
+          group="rg-apim-${TARGET}-${VERSION:?Missing VERSION}"
+          apps=$(az resource list --resource-group "$group" --resource-type Microsoft.App/containerApps --query '[].name' -o json)
+          args=(
+            --resource-group "$group" --name tfs-infrastructure
+            --template-file infrastructure/main.bicep
+            --mode Incremental
+            --parameters "target=$TARGET" "version=$VERSION" "existingApps=$apps"
+            "location=${REGION:?Missing REGION}"
+            "tfsApiPort=${PORT:?Missing TFS_API_PORT or PORT}" "storageSku=${STORAGE_SKU:?Missing APIM_STORAGE_ACCOUNT_PLAN}"
+            "cpu=$CPU" "memory=$MEMORY" "minReplicas=$MIN_REPLICAS" "maxReplicas=$MAX_REPLICAS"
+          )
+          az deployment group validate "${args[@]}" -o none
+          az deployment group what-if "${args[@]}" --exclude-change-types Ignore NoChange
+          az deployment group create "${args[@]}" -o none

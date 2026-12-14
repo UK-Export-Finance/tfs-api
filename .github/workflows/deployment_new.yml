@@ -1,0 +1,183 @@
+name: TFS and Functions deployment (Bicep infrastructure)
+run-name: Deploy TFS and Functions in ${{ inputs.environment }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target deployment environment
+        type: environment
+        required: true
+
+permissions:
+  contents: read
+
+concurrency: tfs-bicep-${{ inputs.environment }}
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, APIM, deployment]
+    environment: ${{ inputs.environment }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Read successful infrastructure deployment
+        env:
+          TARGET: ${{ inputs.environment }}
+          VERSION: ${{ vars.VERSION }}
+        run: |
+          set -euo pipefail
+          group="rg-apim-${TARGET}-${VERSION:?Missing VERSION}"
+          config=$(az deployment group show -g "$group" -n tfs-infrastructure -o json |
+            jq -ce 'select(.properties.provisioningState == "Succeeded") | .properties.outputs.deploymentConfig.value')
+          echo "GROUP=$group" >> "$GITHUB_ENV"
+          echo "CONFIG=$config" >> "$GITHUB_ENV"
+
+      - name: Build and push both images
+        run: |
+          set -euo pipefail
+          az acr login --name "$(jq -er .registry <<< "$CONFIG")"
+          server=$(jq -er .server <<< "$CONFIG")
+          docker build -t "$server/tfs:$GITHUB_SHA" .
+          docker build -f tfs-functions/Dockerfile -t "$server/functions:$GITHUB_SHA" .
+          docker push "$server/tfs:$GITHUB_SHA"
+          docker push "$server/functions:$GITHUB_SHA"
+
+      - name: Deploy TFS
+        env:
+          NODE_ENV: ${{ secrets.NODE_ENV }}
+          TZ: ${{ secrets.TZ }}
+          LOG_LEVEL: ${{ vars.LOG_LEVEL }}
+          REDACT_LOGS: ${{ vars.REDACT_LOGS }}
+          SINGLE_LINE_LOG_FORMAT: ${{ vars.SINGLE_LINE_LOG_FORMAT }}
+          SWAGGER_USER: ${{ secrets.SWAGGER_USER }}
+          SWAGGER_PASSWORD: ${{ secrets.SWAGGER_PASSWORD }}
+          API_KEY: ${{ secrets.API_KEY }}
+          ACBS_BASE_URL: ${{ secrets.ACBS_BASE_URL }}
+          ACBS_MAX_REDIRECTS: ${{ vars.ACBS_MAX_REDIRECTS }}
+          ACBS_TIMEOUT: ${{ secrets.ACBS_TIMEOUT }}
+          ACBS_USE_RETURN_EXCEPTION_HEADER: ${{ vars.ACBS_USE_RETURN_EXCEPTION_HEADER }}
+          ACBS_AUTHENTICATION_API_KEY: ${{ secrets.ACBS_AUTHENTICATION_API_KEY }}
+          ACBS_AUTHENTICATION_API_KEY_HEADER_NAME: ${{ secrets.ACBS_AUTHENTICATION_API_KEY_HEADER_NAME }}
+          ACBS_AUTHENTICATION_BASE_URL: ${{ secrets.ACBS_AUTHENTICATION_BASE_URL }}
+          ACBS_AUTHENTICATION_CLIENT_ID: ${{ secrets.ACBS_AUTHENTICATION_CLIENT_ID }}
+          ACBS_AUTHENTICATION_ID_TOKEN_CACHE_TTL_IN_MILLISECONDS: ${{ secrets.ACBS_AUTHENTICATION_ID_TOKEN_CACHE_TTL_IN_MILLISECONDS }}
+          ACBS_AUTHENTICATION_LOGIN_NAME: ${{ secrets.ACBS_AUTHENTICATION_LOGIN_NAME }}
+          ACBS_AUTHENTICATION_MAX_REDIRECTS: ${{ vars.ACBS_AUTHENTICATION_MAX_REDIRECTS }}
+          ACBS_AUTHENTICATION_MAX_NUMBER_OF_RETRIES: ${{ vars.ACBS_AUTHENTICATION_MAX_NUMBER_OF_RETRIES }}
+          ACBS_AUTHENTICATION_PASSWORD: ${{ secrets.ACBS_AUTHENTICATION_PASSWORD }}
+          ACBS_AUTHENTICATION_RETRY_DELAY_IN_MILLISECONDS: ${{ secrets.ACBS_AUTHENTICATION_RETRY_DELAY_IN_MILLISECONDS }}
+          ACBS_AUTHENTICATION_TIMEOUT: ${{ secrets.ACBS_AUTHENTICATION_TIMEOUT }}
+          APIM_MDM_URL: ${{ secrets.APIM_MDM_URL }}
+          APIM_MDM_KEY: ${{ secrets.APIM_MDM_KEY }}
+          APIM_MDM_VALUE: ${{ secrets.APIM_MDM_VALUE }}
+          APIM_MDM_MAX_REDIRECTS: ${{ secrets.APIM_MDM_MAX_REDIRECTS }}
+          APIM_MDM_TIMEOUT: ${{ secrets.APIM_MDM_TIMEOUT }}
+          FF_GIFT_ENABLED: ${{ vars.FF_GIFT_ENABLED }}
+          GIFT_API_URL: ${{ secrets.GIFT_API_URL }}
+          GIFT_API_KEY: ${{ secrets.GIFT_API_KEY }}
+          GIFT_API_MAX_REDIRECTS: ${{ secrets.GIFT_API_MAX_REDIRECTS }}
+          GIFT_API_TIMEOUT: ${{ secrets.GIFT_API_TIMEOUT }}
+          GIFT_HTTP_VERSION: ${{ vars.GIFT_HTTP_VERSION }}
+        run: |
+          set -euo pipefail
+          app=$(jq -er .apps.tfs <<< "$CONFIG")
+          server=$(jq -er .server <<< "$CONFIG")
+          port=$(jq -er .port <<< "$CONFIG")
+          client=$(jq -er .tfsClientId <<< "$CONFIG")
+          storage=$(jq -er .storage <<< "$CONFIG")
+          settings=("PORT=$port" "HTTP_PORT=$port" "AZURE_CLIENT_ID=$client" "GIFT_QUEUE_STORAGE_ACCOUNT_NAME=$storage" "GIFT_QUEUE_NAME=gift-requests")
+          for key in NODE_ENV TZ LOG_LEVEL REDACT_LOGS SINGLE_LINE_LOG_FORMAT \
+            ACBS_MAX_REDIRECTS ACBS_TIMEOUT ACBS_USE_RETURN_EXCEPTION_HEADER \
+            ACBS_AUTHENTICATION_ID_TOKEN_CACHE_TTL_IN_MILLISECONDS ACBS_AUTHENTICATION_MAX_REDIRECTS \
+            ACBS_AUTHENTICATION_MAX_NUMBER_OF_RETRIES ACBS_AUTHENTICATION_RETRY_DELAY_IN_MILLISECONDS \
+            ACBS_AUTHENTICATION_TIMEOUT APIM_MDM_MAX_REDIRECTS APIM_MDM_TIMEOUT FF_GIFT_ENABLED \
+            GIFT_API_MAX_REDIRECTS GIFT_API_TIMEOUT GIFT_HTTP_VERSION; do
+            value=$(printenv "$key")
+            if [[ -n "$value" ]]; then settings+=("$key=$value"); fi
+          done
+          secrets=()
+          for key in SWAGGER_USER SWAGGER_PASSWORD API_KEY ACBS_BASE_URL ACBS_AUTHENTICATION_API_KEY \
+            ACBS_AUTHENTICATION_API_KEY_HEADER_NAME ACBS_AUTHENTICATION_BASE_URL ACBS_AUTHENTICATION_CLIENT_ID \
+            ACBS_AUTHENTICATION_LOGIN_NAME ACBS_AUTHENTICATION_PASSWORD APIM_MDM_URL APIM_MDM_KEY \
+            APIM_MDM_VALUE GIFT_API_URL GIFT_API_KEY; do
+            value=$(printenv "$key")
+            if [[ -z "$value" && "$key" == GIFT_* && "$FF_GIFT_ENABLED" != true ]]; then continue; fi
+            name=$(echo "${key/ACBS_AUTHENTICATION/AUTH}" | tr 'A-Z_' 'a-z-')
+            secrets+=("$name=${value:?Missing $key}")
+            settings+=("$key=secretref:$name")
+          done
+          az containerapp secret set -g "$GROUP" -n "$app" --secrets "${secrets[@]}" -o none
+          az containerapp update -g "$GROUP" -n "$app" --container-name "$app" \
+            --image "$server/tfs:$GITHUB_SHA" --revision-suffix "v$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            --replace-env-vars "${settings[@]}" -o none
+
+      - name: Import TFS OpenAPI and configure the product and policy
+        env:
+          APIM_POLICY: ${{ secrets.APIM_POLICY }}
+        run: |
+          set -euo pipefail
+          app=$(jq -er .apps.tfs <<< "$CONFIG")
+          apim=$(jq -er .apim <<< "$CONFIG")
+          product=$(jq -er .productId <<< "$CONFIG")
+          revision="$app--v$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          for attempt in {1..20}; do
+            ready=$(az containerapp show -g "$GROUP" -n "$app" --query properties.latestReadyRevisionName -o tsv)
+            if [[ "$ready" == "$revision" ]]; then break; fi
+            sleep 10
+          done
+          if [[ "$ready" != "$revision" ]]; then
+            echo "::error::TFS revision $revision did not become ready"
+            exit 1
+          fi
+          fqdn=$(az containerapp revision show -g "$GROUP" -n "$app" --revision "$revision" --query properties.fqdn -o tsv)
+          az deployment group create -g "$GROUP" -n tfs-api --template-file infrastructure/tfs-api.bicep \
+            --parameters "apimName=$apim" "productId=$product" "serviceUrl=https://${fqdn:?Missing revision FQDN}" \
+            "policy=${APIM_POLICY:?Missing APIM_POLICY}" -o none
+
+      - name: Deploy Functions
+        env:
+          APIM_TFS_URL: ${{ vars.APIM_TFS_URL }}
+          APIM_TFS_KEY: ${{ vars.APIM_TFS_KEY }}
+          APIM_TFS_VALUE: ${{ secrets.APIM_TFS_VALUE }}
+          GIFT_MAX_NUMBER_OF_RETRIES: ${{ vars.GIFT_MAX_NUMBER_OF_RETRIES }}
+          HALO_BASE_URL: ${{ vars.HALO_BASE_URL }}
+          HALO_TENANT_NAME: ${{ vars.HALO_TENANT_NAME }}
+          HALO_AUTH_CLIENT_ID: ${{ vars.HALO_AUTH_CLIENT_ID }}
+          HALO_CLIENT_SECRET: ${{ secrets.HALO_CLIENT_SECRET }}
+          HALO_TICKET_CLIENT_ID: ${{ vars.HALO_TICKET_CLIENT_ID }}
+          HALO_TICKET_TYPE_ID: ${{ vars.HALO_TICKET_TYPE_ID }}
+          HALO_SITE_ID: ${{ vars.HALO_SITE_ID }}
+          HALO_USER_ID: ${{ vars.HALO_USER_ID }}
+          HALO_TEAM_ID: ${{ vars.HALO_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          app=$(jq -er .apps.functions <<< "$CONFIG")
+          server=$(jq -er .server <<< "$CONFIG")
+          client=$(jq -er .functionsClientId <<< "$CONFIG")
+          storage=$(jq -er .storage <<< "$CONFIG")
+          insights=$(jq -er .insightsId <<< "$CONFIG")
+          connection=$(az resource show --ids "$insights" --api-version 2020-02-02 --query properties.ConnectionString -o tsv)
+          az containerapp secret set -g "$GROUP" -n "$app" -o none --secrets \
+            "insights=${connection:?Missing Application Insights connection string}" \
+            "apim-tfs-value=${APIM_TFS_VALUE:?}" "halo-client-secret=${HALO_CLIENT_SECRET:?}"
+          az containerapp update -g "$GROUP" -n "$app" --container-name "$app" \
+            --image "$server/functions:$GITHUB_SHA" --revision-suffix "v$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            -o none --replace-env-vars \
+            "AzureWebJobsStorage__accountName=$storage" "AzureWebJobsStorage__credential=managedidentity" \
+            "AzureWebJobsStorage__clientId=$client" "AZURE_CLIENT_ID=$client" \
+            "FUNCTIONS_WORKER_RUNTIME=node" "AzureFunctionsJobHost__Logging__Console__IsEnabled=true" \
+            "APPLICATIONINSIGHTS_CONNECTION_STRING=secretref:insights" \
+            "APPLICATIONINSIGHTS_AUTHENTICATION_STRING=Authorization=AAD;ClientId=$client" \
+            "APIM_TFS_URL=${APIM_TFS_URL:?}" "APIM_TFS_KEY=${APIM_TFS_KEY:?}" "APIM_TFS_VALUE=secretref:apim-tfs-value" \
+            "GIFT_MAX_NUMBER_OF_RETRIES=$GIFT_MAX_NUMBER_OF_RETRIES" \
+            "HALO_BASE_URL=${HALO_BASE_URL:?}" "HALO_TENANT_NAME=${HALO_TENANT_NAME:?}" \
+            "HALO_AUTH_CLIENT_ID=${HALO_AUTH_CLIENT_ID:?}" "HALO_CLIENT_SECRET=secretref:halo-client-secret" \
+            "HALO_TICKET_CLIENT_ID=$HALO_TICKET_CLIENT_ID" "HALO_TICKET_TYPE_ID=$HALO_TICKET_TYPE_ID" \
+            "HALO_SITE_ID=$HALO_SITE_ID" "HALO_USER_ID=$HALO_USER_ID" "HALO_TEAM_ID=$HALO_TEAM_ID"

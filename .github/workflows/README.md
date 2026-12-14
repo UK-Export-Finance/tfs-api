@@ -1,6 +1,20 @@
 # Git Hub Actions (GHA) 🚀
 GitHub Actions has been widely used to define custom workflows (using YAML syntax) to build, test, lint and deploy out code directly from our public GitHub repositories.
 
+## Manual TFS deployment on shared infrastructure
+
+Use these workflows in order, selecting the same GitHub environment for both. Neither triggers the other or replaces the legacy workflows.
+
+1. Run [TFS infrastructure](./infrastructure_new.yml). It validates, previews and deploys [main.bicep](../../infrastructure/main.bicep) incrementally in `rg-apim-{environment}-{VERSION}`. It creates the identities, role assignments, private Functions storage, `gift-requests` queue, blob and queue endpoints, private DNS zones and VNet links. Only missing Container Apps receive bootstrap images. Reruns leave existing apps untouched, including their scaling, ingress, identities, images and secrets.
+2. Run [TFS and Functions deployment](./deployment_new.yml) from the desired application revision. It reads the `tfs-infrastructure` deployment outputs, pushes both images, configures TFS, waits for its revision, deploys [the TFS API, product and policy](../../infrastructure/tfs-api.bicep), then configures Functions. Keep the infrastructure deployment history available.
+
+Before the first run:
+
+- Confirm the shared naming variables at the top of [main.bicep](../../infrastructure/main.bicep). The existing group must contain APIM with public IPv4 addresses, the Container Apps environment, ACR, Application Insights, VNet and private endpoint subnet. APIM must be able to fetch `/openapi/json` from the TFS revision. The VNet must resolve the private blob and queue zones and not already link to different zones with those names.
+- Set `AZURE_CREDENTIALS`, `VERSION`, `REGION` (Container Apps region), `TFS_API_PORT` (or `PORT`) and `APIM_STORAGE_ACCOUNT_PLAN`. Optional sizing variables: `CA_CPU`, `CA_MEMORY`, `CA_MIN_REPLICAS`, `CA_MAX_REPLICAS`. Functions keeps at least one replica. Use the existing TFS and Functions environment settings and secrets; `APIM_POLICY` must be a JSON request body with `properties.format` and `properties.value`.
+- Grant the infrastructure principal resource deployment and role assignment permissions for AcrPull, Monitoring Metrics Publisher and the storage roles. The deployment runner needs Azure CLI with Container Apps and Bicep, Docker, jq, ACR push permission and access to update the apps and TFS APIM resources. No ACR password is required.
+- For migration of an existing CLI environment, reconcile existing role assignment IDs and APIM IDs first. This setup uses API ID `tfs` and product ID `apim-apim-tfs`; it does not adopt differently named objects or reconfigure existing apps.
+
 ## Infrastructure
 
 This is a GitHub Action that creates the infrastructure for an APIM (Azure API Management) system. It sets up a base infrastructure in Azure, creates a container registry, virtual network, container app environment, and defines IP restrictions. After the setup is complete, it configures the APIM system by creating a product and importing an API. 
