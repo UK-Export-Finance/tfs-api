@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: Target deployment environment
+        description: Github deployment environment
         type: environment
         required: true
 
@@ -29,11 +29,11 @@ jobs:
 
       - name: Read successful infrastructure deployment
         env:
-          TARGET: ${{ inputs.environment }}
+          AZURE_ENV_NAME: ${{ vars.AZURE_ENV_NAME }}
           VERSION: ${{ vars.VERSION }}
         run: |
           set -euo pipefail
-          group="rg-apim-${TARGET}-${VERSION:?Missing VERSION}"
+          group="rg-apim-${AZURE_ENV_NAME}-${VERSION:?Missing VERSION}"
           config=$(az deployment group show -g "$group" -n tfs-infrastructure -o json |
             jq -ce 'select(.properties.provisioningState == "Succeeded") | .properties.outputs.deploymentConfig.value')
           echo "GROUP=$group" >> "$GITHUB_ENV"
