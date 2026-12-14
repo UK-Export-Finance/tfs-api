@@ -19,7 +19,7 @@ var queueProcessorRole = subscriptionResourceId('Microsoft.Authorization/roleDef
 var blobOwnerRole = subscriptionResourceId('Microsoft.Authorization/roleDefinitions', 'b7e6dc6d-f1e8-4753-8033-0f276bb0955b')
 
 resource storageAccount 'Microsoft.Storage/storageAccounts@2023-05-01' = {
-  name: 'st${product}fn${target}${version}'
+  name: 'stukef${product}fn${target}${version}'
   location: location
   kind: 'StorageV2'
   sku: {

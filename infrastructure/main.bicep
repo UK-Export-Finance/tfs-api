@@ -130,7 +130,7 @@ resource apps 'Microsoft.App/containerApps@2025-07-01' = [for (workload, i) in w
       ingress: {
         external: workload == 'tfs'
         transport: 'auto'
-        targetPort: workload == 'functions' ? 80 : tfsApiPort
+        targetPort: 80
         ipSecurityRestrictions: workload == 'functions' ? [] : (empty(restrictions) ? fail('APIM must have a public IP for TFS ingress') : restrictions)
       }
       registries: [
@@ -144,7 +144,7 @@ resource apps 'Microsoft.App/containerApps@2025-07-01' = [for (workload, i) in w
       containers: [
         {
           name: appNames[i]
-          image: workload == 'functions' ? 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest' : 'mcr.microsoft.com/dotnet/samples:aspnetapp'
+          image: 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest'
           env: workload == 'functions' ? [
             {
               name: 'AzureWebJobsStorage__accountName'
@@ -159,10 +159,10 @@ resource apps 'Microsoft.App/containerApps@2025-07-01' = [for (workload, i) in w
               value: identities[i].properties.clientId
             }
           ] : [
-            {
-              name: 'ASPNETCORE_URLS'
-              value: 'http://+:${tfsApiPort}'
-            }
+            // {
+            //   name: 'ASPNETCORE_URLS'
+            //   value: 'http://+:80'
+            // }
           ]
           resources: {
             cpu: json(cpu)

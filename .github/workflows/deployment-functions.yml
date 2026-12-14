@@ -143,7 +143,7 @@ jobs:
             --image ${{ env.ACR }}/${{ env.NAME }}:${{ github.sha }} \
             --revision-suffix v${{ github.run_id }}-${{ github.run_attempt }} \
             --set-env-vars \
-              "AzureWebJobsStorage__accountName=st${{ env.PRODUCT }}fn${{ env.ENVIRONMENT }}${{ vars.VERSION }}" \
+              "AzureWebJobsStorage__accountName=stukef${{ env.PRODUCT }}fn${{ env.ENVIRONMENT }}${{ vars.VERSION }}" \
               "AzureWebJobsStorage__credential=managedidentity" \
               "AzureWebJobsStorage__clientId=${{ env.FUNCTIONS_CLIENT_ID }}" \
               "AZURE_CLIENT_ID=${{ env.FUNCTIONS_CLIENT_ID }}" \

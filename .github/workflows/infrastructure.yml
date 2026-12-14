@@ -35,7 +35,7 @@ jobs:
           CPU: ${{ vars.CA_CPU || '1.0' }}
           MEMORY: ${{ vars.CA_MEMORY || '2Gi' }}
           MIN_REPLICAS: ${{ vars.CA_MIN_REPLICAS || '1' }}
-          MAX_REPLICAS: ${{ vars.CA_MAX_REPLICAS || '4' }}
+          MAX_REPLICAS: ${{ vars.CA_MAX_REPLICAS || '2' }}
         run: |
           set -euo pipefail
           group="rg-apim-${AZURE_ENV_NAME}-${VERSION:?Missing VERSION}"

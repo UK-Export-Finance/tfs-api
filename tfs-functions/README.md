@@ -192,7 +192,7 @@ Access to the storage account is via a **private endpoint**.
 |Container Apps Environment|`cae-apim-<env>-<version>`|Shared environment for both container apps|
 |Container App — tfs-api|`ca-apim-tfs-<env>-<version>`|Hosts the tfs-api HTTP service, ingress external via APIM|
 |Container App — tfs-functions|`ca-apim-functions-<env>-<version>`|Hosts this functions app, ingress internal only|
-|Storage account|`stapimfn<env><version>`|Holds the `gift-requests` queue and Functions runtime state|
+|Storage account|`stukefapimfn<env><version>`|Holds the `gift-requests` queue and Functions runtime state|
 |Storage queue|`gift-requests`|Queue bridging tfs-api and tfs-functions|
 |Application Insights|`appi-apim-<env>-<version>`|Telemetry, custom events, and exception tracking for tfs-functions|
 |Managed identity — tfs-api|`id-apim-tfs-<env>-<version>`|Identity used by the tfs-api container app|
