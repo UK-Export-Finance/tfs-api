@@ -21,8 +21,9 @@ param existingApps string[]
 // Confirm these patterns with the shared APIM infrastructure repository.
 var suffix = '${product}-${target}-${version}'
 var environmentName = 'cae-${suffix}'
+// TODO: APIM shouldn't use DTFS prefix, removing it would require some rebuilding.
 var apimName = 'dtfs-${suffix}'
-var registryName = 'cr${product}${target}${version}'
+var registryName = 'cr${product}${target}${version}${uniqueString(resourceGroup().id)}'
 var insightsName = 'appi-${suffix}'
 var vnetName = 'vnet-${suffix}'
 var endpointSubnetName = 'snet-pep-${product}-${version}'
