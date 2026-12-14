@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: Target deployment environment
+        description: Github deployment environment
         type: environment
         required: true
 
@@ -27,7 +27,7 @@ jobs:
       - name: Validate, preview and provision TFS resources
         shell: bash
         env:
-          TARGET: ${{ inputs.environment }}
+          AZURE_ENV_NAME: ${{ vars.AZURE_ENV_NAME }}
           VERSION: ${{ vars.VERSION }}
           REGION: ${{ vars.REGION }}
           PORT: ${{ vars.TFS_API_PORT || vars.PORT }}
@@ -38,13 +38,13 @@ jobs:
           MAX_REPLICAS: ${{ vars.CA_MAX_REPLICAS || '4' }}
         run: |
           set -euo pipefail
-          group="rg-apim-${TARGET}-${VERSION:?Missing VERSION}"
+          group="rg-apim-${AZURE_ENV_NAME}-${VERSION:?Missing VERSION}"
           apps=$(az resource list --resource-group "$group" --resource-type Microsoft.App/containerApps --query '[].name' -o json)
           args=(
             --resource-group "$group" --name tfs-infrastructure
             --template-file infrastructure/main.bicep
             --mode Incremental
-            --parameters "target=$TARGET" "version=$VERSION" "existingApps=$apps"
+            --parameters "target=$AZURE_ENV_NAME" "version=$VERSION" "existingApps=$apps"
             "location=${REGION:?Missing REGION}"
             "tfsApiPort=${PORT:?Missing TFS_API_PORT or PORT}" "storageSku=${STORAGE_SKU:?Missing APIM_STORAGE_ACCOUNT_PLAN}"
             "cpu=$CPU" "memory=$MEMORY" "minReplicas=$MIN_REPLICAS" "maxReplicas=$MAX_REPLICAS"
