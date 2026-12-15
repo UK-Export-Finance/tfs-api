@@ -3,10 +3,12 @@ GitHub Actions has been widely used to define custom workflows (using YAML synta
 
 ## Manual TFS deployment on shared infrastructure
 
-Use these workflows in order, selecting the same GitHub environment for both. Neither triggers the other or replaces the legacy workflows.
+Use [TFS infrastructure](./infrastructure.yml) followed by [TFS and Functions deployment](./deployment.yml), selecting the same GitHub environment for both. Neither triggers the other or replaces the legacy workflows.
 
-1. Run [TFS infrastructure](./infrastructure_new.yml). It validates, previews and deploys [main.bicep](../../infrastructure/main.bicep) incrementally in `rg-apim-{environment}-{VERSION}`. It creates the identities, role assignments, private Functions storage, `gift-requests` queue, blob and queue endpoints, private DNS zones and VNet links. Only missing Container Apps receive bootstrap images. Reruns leave existing apps untouched, including their scaling, ingress, identities, images and secrets.
-2. Run [TFS and Functions deployment](./deployment_new.yml) from the desired application revision. It reads the `tfs-infrastructure` deployment outputs, pushes both images, configures TFS, waits for its revision, deploys [the TFS API, product and policy](../../infrastructure/tfs-api.bicep), then configures Functions. Keep the infrastructure deployment history available.
+Set the environment secret `API_KEY` before provisioning. Infrastructure creates or updates the secret APIM named value `tfs-api-key`. Reference `{{tfs-api-key}}` in the inbound policy for the `x-api-key` header. After rotating `API_KEY`, rerun both workflows in order. Requests may fail until the app and APIM use the same key.
+
+1. Run [TFS infrastructure](./infrastructure.yml). It validates, previews and deploys [main.bicep](../../infrastructure/main.bicep) incrementally in `rg-apim-{environment}-{VERSION}`. It creates the identities, role assignments, private Functions storage, `gift-requests` queue, blob and queue endpoints, private DNS zones and VNet links. Only missing Container Apps receive bootstrap images. Reruns leave existing apps untouched, including their scaling, ingress, identities, images and secrets.
+2. Run [TFS and Functions deployment](./deployment.yml) from the desired application revision. It reads the `tfs-infrastructure` deployment outputs, pushes both images, configures TFS, waits for its revision, deploys [the TFS API, product and policy](../../infrastructure/tfs-api.bicep), then configures Functions. Keep the infrastructure deployment history available.
 
 Before the first run:
 

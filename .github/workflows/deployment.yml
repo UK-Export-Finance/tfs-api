@@ -148,6 +148,8 @@ jobs:
             exit 1
           fi
           fqdn=$(az containerapp revision show -g "$GROUP" -n "$app" --revision "$revision" --query properties.fqdn -o tsv)
+
+          echo "FQDN for revision $revision: $fqdn"
           az deployment group create -g "$GROUP" -n tfs-api --template-file infrastructure/tfs-api.bicep \
             --parameters "apimName=$apim" "productId=$product" "serviceUrl=https://${fqdn:?Missing revision FQDN}" \
             "policy=${APIM_POLICY:?Missing APIM_POLICY}" -o none

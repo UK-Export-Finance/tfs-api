@@ -31,6 +31,7 @@ jobs:
           VERSION: ${{ vars.VERSION }}
           REGION: ${{ vars.REGION }}
           PORT: ${{ vars.TFS_API_PORT || vars.PORT }}
+          API_KEY: ${{ secrets.API_KEY }}
           STORAGE_SKU: ${{ vars.APIM_STORAGE_ACCOUNT_PLAN }}
           CPU: ${{ vars.CA_CPU || '1.0' }}
           MEMORY: ${{ vars.CA_MEMORY || '2Gi' }}
@@ -46,6 +47,7 @@ jobs:
             --mode Incremental
             --parameters "target=$AZURE_ENV_NAME" "version=$VERSION" "existingApps=$apps"
             "location=${REGION:?Missing REGION}"
+            "tfsApiKey=${API_KEY:?Missing API_KEY}"
             "tfsApiPort=${PORT:?Missing TFS_API_PORT or PORT}" "storageSku=${STORAGE_SKU:?Missing APIM_STORAGE_ACCOUNT_PLAN}"
             "cpu=$CPU" "memory=$MEMORY" "minReplicas=$MIN_REPLICAS" "maxReplicas=$MAX_REPLICAS"
           )

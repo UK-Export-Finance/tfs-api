@@ -8,6 +8,9 @@ param version string
 @minValue(1)
 @maxValue(65535)
 param tfsApiPort int
+@secure()
+@minLength(1)
+param tfsApiKey string
 param storageSku string
 param cpu string = '1.0'
 param memory string = '2Gi'
@@ -46,6 +49,16 @@ resource sharedEnvironment 'Microsoft.App/managedEnvironments@2025-01-01' existi
 
 resource apim 'Microsoft.ApiManagement/service@2024-05-01' existing = {
   name: apimName
+}
+
+resource tfsApiKeyNamedValue 'Microsoft.ApiManagement/service/namedValues@2024-05-01' = {
+  parent: apim
+  name: 'tfs-api-key'
+  properties: {
+    displayName: 'tfs-api-key'
+    secret: true
+    value: tfsApiKey
+  }
 }
 
 resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' existing = {
