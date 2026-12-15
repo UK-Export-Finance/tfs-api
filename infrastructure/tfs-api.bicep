@@ -1,4 +1,6 @@
 param apimName string
+@minLength(1)
+param apiId string = 'tfs'
 param productId string
 param serviceUrl string
 @secure()
@@ -11,7 +13,7 @@ resource apim 'Microsoft.ApiManagement/service@2024-05-01' existing = {
 
 resource api 'Microsoft.ApiManagement/service/apis@2024-05-01' = {
   parent: apim
-  name: 'tfs'
+  name: apiId
   properties: {
     displayName: 'TFS API Specification'
     path: 'tfs'
