@@ -14,6 +14,9 @@ permissions:
 
 concurrency: tfs-bicep-${{ inputs.environment }}
 
+env:
+  PRODUCT: apim
+
 jobs:
   deploy:
     runs-on: [self-hosted, APIM, deployment]
@@ -26,6 +29,14 @@ jobs:
       - uses: azure/login@v2
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
+      
+      - name: Defaults ✨
+        uses: Azure/cli@v2.2.0
+        with:
+          inlineScript: |
+            # Basic
+            az configure --defaults location=${{ vars.REGION }}
+            az configure --defaults group=rg-${{ env.PRODUCT }}-${{ vars.AZURE_ENV_NAME }}-${{ vars.VERSION }}
 
       - name: Read successful infrastructure deployment
         env:
