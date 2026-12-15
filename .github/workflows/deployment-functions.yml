@@ -25,6 +25,7 @@ run-name: APIM Functions deployment for ${{ github.repository }}
 on:
   push:
     branches:
+      - dev1
       - dev
       - staging
       - production
@@ -40,6 +41,7 @@ on:
         required: true
         type: choice
         options:
+          - dev1
           - dev
           - staging
           - production

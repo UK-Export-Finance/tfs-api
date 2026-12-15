@@ -96,6 +96,7 @@ jobs:
           GIFT_API_MAX_REDIRECTS: ${{ secrets.GIFT_API_MAX_REDIRECTS }}
           GIFT_API_TIMEOUT: ${{ secrets.GIFT_API_TIMEOUT }}
           GIFT_HTTP_VERSION: ${{ vars.GIFT_HTTP_VERSION }}
+          GIFT_QUEUE_NAME: ${{ vars.GIFT_QUEUE_NAME }}
         run: |
           set -euo pipefail
           app=$(jq -er .apps.tfs <<< "$CONFIG")
@@ -103,7 +104,7 @@ jobs:
           port=$(jq -er .port <<< "$CONFIG")
           client=$(jq -er .tfsClientId <<< "$CONFIG")
           storage=$(jq -er .storage <<< "$CONFIG")
-          settings=("PORT=$port" "HTTP_PORT=$port" "AZURE_CLIENT_ID=$client" "GIFT_QUEUE_STORAGE_ACCOUNT_NAME=$storage" "GIFT_QUEUE_NAME=gift-requests")
+          settings=("PORT=$port" "HTTP_PORT=$port" "AZURE_CLIENT_ID=$client" "GIFT_QUEUE_STORAGE_ACCOUNT_NAME=$storage" "GIFT_QUEUE_NAME=$GIFT_QUEUE_NAME")
           for key in NODE_ENV TZ LOG_LEVEL REDACT_LOGS SINGLE_LINE_LOG_FORMAT \
             ACBS_MAX_REDIRECTS ACBS_TIMEOUT ACBS_USE_RETURN_EXCEPTION_HEADER \
             ACBS_AUTHENTICATION_ID_TOKEN_CACHE_TTL_IN_MILLISECONDS ACBS_AUTHENTICATION_MAX_REDIRECTS \
@@ -188,17 +189,32 @@ jobs:
           az containerapp secret set -g "$GROUP" -n "$app" -o none --secrets \
             "insights=${connection:?Missing Application Insights connection string}" \
             "apim-tfs-value=${APIM_TFS_VALUE:?}" "halo-client-secret=${HALO_CLIENT_SECRET:?}"
-          az containerapp update -g "$GROUP" -n "$app" --container-name "$app" \
-            --image "$server/functions:$GITHUB_SHA" --revision-suffix "v$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
-            -o none --replace-env-vars \
-            "AzureWebJobsStorage__accountName=$storage" "AzureWebJobsStorage__credential=managedidentity" \
-            "AzureWebJobsStorage__clientId=$client" "AZURE_CLIENT_ID=$client" \
-            "FUNCTIONS_WORKER_RUNTIME=node" "AzureFunctionsJobHost__Logging__Console__IsEnabled=true" \
-            "APPLICATIONINSIGHTS_CONNECTION_STRING=secretref:insights" \
-            "APPLICATIONINSIGHTS_AUTHENTICATION_STRING=Authorization=AAD;ClientId=$client" \
-            "APIM_TFS_URL=${APIM_TFS_URL:?}" "APIM_TFS_KEY=${APIM_TFS_KEY:?}" "APIM_TFS_VALUE=secretref:apim-tfs-value" \
-            "GIFT_MAX_NUMBER_OF_RETRIES=$GIFT_MAX_NUMBER_OF_RETRIES" \
-            "HALO_BASE_URL=${HALO_BASE_URL:?}" "HALO_TENANT_NAME=${HALO_TENANT_NAME:?}" \
-            "HALO_AUTH_CLIENT_ID=${HALO_AUTH_CLIENT_ID:?}" "HALO_CLIENT_SECRET=secretref:halo-client-secret" \
-            "HALO_TICKET_CLIENT_ID=$HALO_TICKET_CLIENT_ID" "HALO_TICKET_TYPE_ID=$HALO_TICKET_TYPE_ID" \
-            "HALO_SITE_ID=$HALO_SITE_ID" "HALO_USER_ID=$HALO_USER_ID" "HALO_TEAM_ID=$HALO_TEAM_ID"
+          az containerapp update \
+            -g "$GROUP" \
+            -n "$app" \
+            --container-name "$app" \
+            --image "$server/functions:$GITHUB_SHA" \
+            --revision-suffix "v$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            -o none 
+            --replace-env-vars \
+              "AzureWebJobsStorage__accountName=$storage" \
+              "AzureWebJobsStorage__credential=managedidentity" \
+              "AzureWebJobsStorage__clientId=$client" \
+              "AZURE_CLIENT_ID=$client" \
+              "FUNCTIONS_WORKER_RUNTIME=node" \
+              "AzureFunctionsJobHost__Logging__Console__IsEnabled=true" \
+              "APPLICATIONINSIGHTS_CONNECTION_STRING=secretref:insights" \
+              "APPLICATIONINSIGHTS_AUTHENTICATION_STRING=Authorization=AAD;ClientId=$client" \
+              "APIM_TFS_URL=${APIM_TFS_URL:?}" \
+              "APIM_TFS_KEY=${APIM_TFS_KEY:?}" \
+              "APIM_TFS_VALUE=secretref:apim-tfs-value" \
+              "GIFT_MAX_NUMBER_OF_RETRIES=$GIFT_MAX_NUMBER_OF_RETRIES" \
+              "HALO_BASE_URL=${HALO_BASE_URL:?}" \
+              "HALO_TENANT_NAME=${HALO_TENANT_NAME:?}" \
+              "HALO_AUTH_CLIENT_ID=${HALO_AUTH_CLIENT_ID:?}" \
+              "HALO_CLIENT_SECRET=secretref:halo-client-secret" \
+              "HALO_TICKET_CLIENT_ID=$HALO_TICKET_CLIENT_ID" \
+              "HALO_TICKET_TYPE_ID=$HALO_TICKET_TYPE_ID" \
+              "HALO_SITE_ID=$HALO_SITE_ID" \
+              "HALO_USER_ID=$HALO_USER_ID" \
+              "HALO_TEAM_ID=$HALO_TEAM_ID"
