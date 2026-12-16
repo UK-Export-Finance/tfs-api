@@ -97,7 +97,7 @@ jobs:
           inlineScript: |
             # Basic
             az configure --defaults location=${{ vars.REGION }}
-            az configure --defaults group=rg-${{ env.PRODUCT }}-${{ env.ENVIRONMENT }}-${{ vars.VERSION }}
+            az configure --defaults group=rg-${{ env.PRODUCT }}-${{ vars.AZURE_ENV_NAME }}-${{ vars.VERSION }}
       
       - name: CLI 📝
         run: |
