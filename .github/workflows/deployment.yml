@@ -89,14 +89,19 @@ jobs:
             jq -ce 'select(.properties.provisioningState == "Succeeded") | .properties.outputs.deploymentConfig.value')
           echo "GROUP=$group" >> "$GITHUB_ENV"
           echo "CONFIG=$config" >> "$GITHUB_ENV"
+      
+      - name: ACR Login 🔐
+        uses: azure/docker-login@v2
+        with:
+          login-server: ${{ env.ACR }}
+          username: ${{ env.ACR_USER }}
+          password: ${{ secrets.ACR_PASSWORD }}
 
       - name: Artifacts 🗃️
         run: |
           docker build . \
           -t ${{ env.ACR }}/${{ env.NAME }}:${{ github.sha }}
-          # -t ${{ env.ACR }}/${{ env.NAME }}:${{ env.FROM }}
           docker push ${{ env.ACR }}/${{ env.NAME }}:${{ github.sha }}
-          # docker push ${{ env.ACR }}/${{ env.NAME }}:${{ env.FROM }}
 
       - name: Deploy TFS
         env:

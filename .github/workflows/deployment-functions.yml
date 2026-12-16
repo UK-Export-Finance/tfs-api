@@ -107,7 +107,7 @@ jobs:
           echo APIM=$(az resource list --resource-type 'Microsoft.ApiManagement/service' --query '[0].name' -o tsv) >> $GITHUB_ENV
           # echo API_ID=$(az apim api list --service-name $(az resource list --resource-type 'Microsoft.ApiManagement/service' --query '[0].name' -o tsv) --query '[?contains(displayName, `${{ env.NAME_UPPERCASE }}`)].name' -o tsv) >> $GITHUB_ENV
           echo FUNCTIONS_CLIENT_ID=$(az identity show --name id-${{ env.PRODUCT }}-functions-${{ vars.AZURE_ENV_NAME }}-${{ vars.VERSION }} --query clientId -o tsv) >> $GITHUB_ENV
-          echo APPLICATIONINSIGHTS_CONNECTION_STRING=$(az monitor app-insights component show --app appi-apim-functions-${{ vars.AZURE_ENV_NAME }}-${{ vars.VERSION }} --resource-group ${{ env.RG }} --query connectionString -o tsv) >> $GITHUB_ENV
+          echo APPLICATIONINSIGHTS_CONNECTION_STRING=$(az monitor app-insights component show --app appi-${{ env.PRODUCT }}-${{ vars.AZURE_ENV_NAME }}-${{ vars.VERSION }} --resource-group ${{ env.RG }} --query connectionString -o tsv) >> $GITHUB_ENV
 
           echo "Dynamic environment variables ========================================"
           echo "ACR=$ACR"
