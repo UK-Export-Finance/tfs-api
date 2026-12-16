@@ -48,7 +48,7 @@ on:
 
 env:
   PRODUCT: apim
-  ENVIRONMENT: ${{ inputs.environment || github.ref_name }}
+  GITHUB_ENVIRONMENT_NAME: ${{ inputs.environment || github.ref_name }}
   timezone: ${{ vars.TIMEZONE }}
 
 jobs:
@@ -58,11 +58,11 @@ jobs:
     runs-on: [self-hosted, APIM, deployment]
     permissions: {}
     outputs:
-      environment: ${{ env.ENVIRONMENT }}
+      github_environment_name: ${{ env.GITHUB_ENVIRONMENT_NAME }}
       timezone: ${{ env.timezone }}
     steps:
       - name: Environment 🧪
-        run: echo "Environment set to ${{ env.ENVIRONMENT }}"
+        run: echo "Environment set to ${{ env.GITHUB_ENVIRONMENT_NAME }}"
 
       - name: Timezone 🌐
         run: echo "Timezone set to ${{ env.TIMEZONE }}"
@@ -73,14 +73,14 @@ jobs:
     needs: setup
     permissions: 
       contents: read
-    environment: ${{ needs.setup.outputs.environment }}
+    environment: ${{ needs.setup.outputs.github_environment_name }}
     env:
       NAME: functions
-      ENVIRONMENT: ${{ needs.setup.outputs.environment }}
+      # ENVIRONMENT: ${{ needs.setup.outputs.github_environment_name }}
       RG: rg-apim-${{ vars.AZURE_ENV_NAME }}-${{ vars.VERSION }}
       # ACR: ${{ env.ACR }}
       # ACR_USER: ${{ env.ACR_USER }}
-      CA_NAME: ca-apim-functions-${{ needs.setup.outputs.environment }}-${{ vars.VERSION }}
+      CA_NAME: ca-apim-functions-${{ vars.AZURE_ENV_NAME }}-${{ vars.VERSION }}
     runs-on: [self-hosted, APIM, deployment]
     steps:
       - name: Checkout repository 🗃️
@@ -106,15 +106,15 @@ jobs:
           # echo CA_NAME=$(az resource list --resource-type 'Microsoft.App/containerApps' --query '[?contains(name, `${{ env.NAME }}`)].name' -o tsv) >> $GITHUB_ENV
           echo APIM=$(az resource list --resource-type 'Microsoft.ApiManagement/service' --query '[0].name' -o tsv) >> $GITHUB_ENV
           # echo API_ID=$(az apim api list --service-name $(az resource list --resource-type 'Microsoft.ApiManagement/service' --query '[0].name' -o tsv) --query '[?contains(displayName, `${{ env.NAME_UPPERCASE }}`)].name' -o tsv) >> $GITHUB_ENV
-          # echo TFS_CLIENT_ID=$(az identity show --name id-${{ env.PRODUCT }}-tfs-${{ env.ENVIRONMENT }}-${{ vars.VERSION }} --query clientId -o tsv) >> $GITHUB_ENV
-          echo APPLICATIONINSIGHTS_CONNECTION_STRING=$(az monitor app-insights component show --app appi-apim-functions-${{ env.ENVIRONMENT }}-${{ vars.VERSION }} --resource-group ${{ env.RG }} --query connectionString -o tsv) >> $GITHUB_ENV
+          echo FUNCTIONS_CLIENT_ID=$(az identity show --name id-${{ env.PRODUCT }}-functions-${{ vars.AZURE_ENV_NAME }}-${{ vars.VERSION }} --query clientId -o tsv) >> $GITHUB_ENV
+          echo APPLICATIONINSIGHTS_CONNECTION_STRING=$(az monitor app-insights component show --app appi-apim-functions-${{ vars.AZURE_ENV_NAME }}-${{ vars.VERSION }} --resource-group ${{ env.RG }} --query connectionString -o tsv) >> $GITHUB_ENV
 
           echo "Dynamic environment variables ========================================"
           echo "ACR=$ACR"
           echo "ACR_USER=$ACR_USER"
           echo "APIM=$APIM"
           # echo "API_ID=$API_ID"
-          # echo "TFS_CLIENT_ID=$TFS_CLIENT_ID"
+          echo "FUNCTIONS_CLIENT_ID=$FUNCTIONS_CLIENT_ID"
 
       - name: Azure CLI extensions 🔧
         run: |
@@ -134,12 +134,11 @@ jobs:
           -t ${{ env.ACR }}/${{ env.NAME }}:${{ github.sha }}
           docker push ${{ env.ACR }}/${{ env.NAME }}:${{ github.sha }}
 
-      - name: Managed identity client ID 🪪
-        run: |
-            echo FUNCTIONS_CLIENT_ID=$(az identity show \
-              --name id-apim-functions-${{ env.ENVIRONMENT }}-${{ vars.VERSION }} \
-              --resource-group ${{ env.RG }} \
-              --query clientId -o tsv) >> $GITHUB_ENV
+      # - name: Managed identity client ID 🪪
+      #   run: |
+      #       echo FUNCTIONS_CLIENT_ID=$(az identity show \
+      #         --name id-apim-functions-${{ vars.AZURE_ENV_NAME }}-${{ vars.VERSION }} \
+      #         --query clientId -o tsv) >> $GITHUB_ENV
 
       - name: Set container app secrets 🔒
         env:
@@ -148,21 +147,19 @@ jobs:
         run: |
           az containerapp secret set \
           --name ${{ env.CA_NAME }} \
-          --resource-group ${{ env.RG }} \
           --secrets \
             "apim-tfs-value=$APIM_TFS_VALUE" \
             "halo-client-secret=$HALO_CLIENT_SECRET"
 
-      - name: Update container app with image 🔀
+      - name: Revisions 🔀
         run: |
             az containerapp update \
             --name ${{ env.CA_NAME }} \
-            --resource-group ${{ env.RG }} \
             --container-name ${{ env.CA_NAME }} \
             --image ${{ env.ACR }}/${{ env.NAME }}:${{ github.sha }} \
             --revision-suffix v${{ github.run_id }} \
             --set-env-vars \
-              "AzureWebJobsStorage__accountName=st${{ env.PRODUCT }}fn${{ env.ENVIRONMENT }}${{ vars.VERSION }}" \
+              "AzureWebJobsStorage__accountName=st${{ env.PRODUCT }}fn${{ vars.AZURE_ENV_NAME }}${{ vars.VERSION }}" \
               "AzureWebJobsStorage__credential=managedidentity" \
               "AzureWebJobsStorage__clientId=${{ env.FUNCTIONS_CLIENT_ID }}" \
               "AZURE_CLIENT_ID=${{ env.FUNCTIONS_CLIENT_ID }}" \
