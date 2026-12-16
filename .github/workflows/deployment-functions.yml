@@ -25,8 +25,8 @@ run-name: APIM Functions deployment for ${{ github.repository }}
 on:
   push:
     branches:
-      - dev1
       - dev
+      - dev1
       - staging
       - production
 
@@ -41,8 +41,8 @@ on:
         required: true
         type: choice
         options:
-          - dev1
           - dev
+          - dev1
           - staging
           - production
 
@@ -77,9 +77,9 @@ jobs:
     env:
       NAME: functions
       ENVIRONMENT: ${{ needs.setup.outputs.environment }}
-      RG: rg-apim-${{ needs.setup.outputs.environment }}-${{ vars.VERSION }}
-      ACR: crapim${{ needs.setup.outputs.environment }}${{ vars.VERSION }}.azurecr.io
-      ACR_USER: crapim${{ needs.setup.outputs.environment }}${{ vars.VERSION }}
+      RG: rg-apim-${{ vars.AZURE_ENV_NAME }}-${{ vars.VERSION }}
+      # ACR: ${{ env.ACR }}
+      # ACR_USER: ${{ env.ACR_USER }}
       CA_NAME: ca-apim-functions-${{ needs.setup.outputs.environment }}-${{ vars.VERSION }}
     runs-on: [self-hosted, APIM, deployment]
     steps:
@@ -90,6 +90,31 @@ jobs:
         uses: azure/login@v2
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Defaults ✨
+        uses: Azure/cli@v2.2.0
+        with:
+          inlineScript: |
+            # Basic
+            az configure --defaults location=${{ vars.REGION }}
+            az configure --defaults group=rg-${{ env.PRODUCT }}-${{ env.ENVIRONMENT }}-${{ vars.VERSION }}
+      
+      - name: CLI 📝
+        run: |
+          echo ACR=$(az acr show -n $(az resource list --resource-type 'Microsoft.ContainerRegistry/registries' --query '[0].name' -o tsv) --query loginServer -o tsv) >> $GITHUB_ENV
+          echo ACR_USER=$(az acr show -n $(az resource list --resource-type 'Microsoft.ContainerRegistry/registries' --query '[0].name' -o tsv) --query name -o tsv) >> $GITHUB_ENV
+          # echo CA_NAME=$(az resource list --resource-type 'Microsoft.App/containerApps' --query '[?contains(name, `${{ env.NAME }}`)].name' -o tsv) >> $GITHUB_ENV
+          echo APIM=$(az resource list --resource-type 'Microsoft.ApiManagement/service' --query '[0].name' -o tsv) >> $GITHUB_ENV
+          # echo API_ID=$(az apim api list --service-name $(az resource list --resource-type 'Microsoft.ApiManagement/service' --query '[0].name' -o tsv) --query '[?contains(displayName, `${{ env.NAME_UPPERCASE }}`)].name' -o tsv) >> $GITHUB_ENV
+          # echo TFS_CLIENT_ID=$(az identity show --name id-${{ env.PRODUCT }}-tfs-${{ env.ENVIRONMENT }}-${{ vars.VERSION }} --query clientId -o tsv) >> $GITHUB_ENV
+          echo APPLICATIONINSIGHTS_CONNECTION_STRING=$(az monitor app-insights component show --app appi-apim-functions-${{ env.ENVIRONMENT }}-${{ vars.VERSION }} --resource-group ${{ env.RG }} --query connectionString -o tsv) >> $GITHUB_ENV
+
+          echo "Dynamic environment variables ========================================"
+          echo "ACR=$ACR"
+          echo "ACR_USER=$ACR_USER"
+          echo "APIM=$APIM"
+          # echo "API_ID=$API_ID"
+          # echo "TFS_CLIENT_ID=$TFS_CLIENT_ID"
 
       - name: Azure CLI extensions 🔧
         run: |
@@ -103,7 +128,7 @@ jobs:
           username: ${{ env.ACR_USER }}
           password: ${{ secrets.ACR_PASSWORD }}
 
-      - name: Push functions image 🗃️
+      - name: Artifacts 🗃️
         run: |
           docker build -f tfs-functions/Dockerfile . \
           -t ${{ env.ACR }}/${{ env.NAME }}:${{ github.sha }}
@@ -130,28 +155,20 @@ jobs:
 
       - name: Update container app with image 🔀
         run: |
-            CA_ID=$(az resource list --resource-type 'Microsoft.App/containerApps' --query '[?contains(name, `${{ env.NAME }}`)].id' -o tsv)
-            if [[ -z "$CA_ID" || "$CA_ID" == *$'\n'* ]]; then
-              echo "::error::Expected exactly one container app matching ${{ env.NAME }} in the current subscription; found zero or multiple matches."
-              exit 1
-            fi
-            echo "Container app: $CA_ID"
-            #echo "CA_ID=$CA_ID" >> $GITHUB_ENV
-
             az containerapp update \
-            --ids "$CA_ID" \
+            --name ${{ env.CA_NAME }} \
             --resource-group ${{ env.RG }} \
-            --container-name "${{ env.CA_NAME }}" \
+            --container-name ${{ env.CA_NAME }} \
             --image ${{ env.ACR }}/${{ env.NAME }}:${{ github.sha }} \
-            --revision-suffix v${{ github.run_id }}-${{ github.run_attempt }} \
+            --revision-suffix v${{ github.run_id }} \
             --set-env-vars \
-              "AzureWebJobsStorage__accountName=stukef${{ env.PRODUCT }}fn${{ env.ENVIRONMENT }}${{ vars.VERSION }}" \
+              "AzureWebJobsStorage__accountName=st${{ env.PRODUCT }}fn${{ env.ENVIRONMENT }}${{ vars.VERSION }}" \
               "AzureWebJobsStorage__credential=managedidentity" \
               "AzureWebJobsStorage__clientId=${{ env.FUNCTIONS_CLIENT_ID }}" \
               "AZURE_CLIENT_ID=${{ env.FUNCTIONS_CLIENT_ID }}" \
               "FUNCTIONS_WORKER_RUNTIME=node" \
               "AzureFunctionsJobHost__Logging__Console__IsEnabled=true" \
-              "APPLICATIONINSIGHTS_CONNECTION_STRING=$(az monitor app-insights component show --app appi-apim-functions-${{ env.ENVIRONMENT }}-${{ vars.VERSION }} --resource-group ${{ env.RG }} --query connectionString -o tsv)" \
+              "APPLICATIONINSIGHTS_CONNECTION_STRING=${{ env.APPLICATIONINSIGHTS_CONNECTION_STRING }}" \
               "APIM_TFS_URL=${{ vars.APIM_TFS_URL }}" \
               "APIM_TFS_KEY=${{ vars.APIM_TFS_KEY }}" \
               "APIM_TFS_VALUE=secretref:apim-tfs-value" \
